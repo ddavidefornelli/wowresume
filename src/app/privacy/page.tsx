@@ -63,6 +63,10 @@ export default function PrivacyPage() {
               the plan we build from them are saved only in your browser&apos;s local storage, so you can
               pick up where you left off.
             </li>
+            <li>
+              <strong>The resume you build.</strong> Everything you type into the resume builder is saved
+              only in your browser&apos;s local storage.
+            </li>
           </ul>
           <p>
             Because this information lives on your device, we cannot see it, recover it, or delete it for
@@ -150,6 +154,14 @@ export default function PrivacyPage() {
               <strong>Google</strong>, only if you choose to sign in with your Google account.
             </li>
           </ul>
+          <p>
+            One feature talks to other services, only when you use it. When you enter a GitHub username,
+            your browser asks GitHub&apos;s public API for that account&apos;s public profile, repositories,
+            and merged pull requests. To write your projects, our server then reads those public
+            repositories&apos; README files, dependency files, file names, and your commit messages, and
+            sends them to an AI model through <strong>OpenRouter</strong>. Only public GitHub content is
+            sent, never your resume or other details, and we don&apos;t store it.
+          </p>
           <p>
             Some of these providers may process data outside your country, including in the United States.
             Where required, these transfers are protected by appropriate safeguards such as the European

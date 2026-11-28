@@ -475,10 +475,11 @@ function Step({ screen, a, set, next, go, persist }: StepProps) {
         <PlanView a={a} saved>
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Link
-              href="/"
-              className="inline-flex h-12 items-center rounded-full bg-[#ededed] px-6 text-[15px] font-semibold text-[#0a0a0a] hover:bg-white"
+              href="/resume"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#4ade80] px-6 text-[15px] font-semibold text-[#0a0a0a] transition hover:bg-[#6ee7a0]"
             >
-              Go to wowresume
+              Step 1: build your resume
+              <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
           </div>
         </PlanView>
