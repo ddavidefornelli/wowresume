@@ -19,30 +19,6 @@ const ANALYZE_STEPS = [
   "Checking length",
 ];
 
-const SAMPLE = `Jordan Lee
-jordan.lee@email.com
-
-Education
-B.S. Computer Science, State University, 2026
-
-Experience
-Software Intern, Local Startup (Summer 2025)
-- Responsible for fixing bugs in the web app
-- Worked on the new signup page with the team
-- Helped with writing tests
-
-Projects
-Chat App
-- I made a chat app using React and Firebase
-- Users can send messages in real time
-
-Weather Dashboard
-- Built a weather dashboard with Python and Flask that pulls data from a public API
-
-Skills
-JavaScript, Python, React, HTML, CSS, Git
-Hard-working team player, passionate about technology`;
-
 export function ResumeChecker() {
   const [text, setText] = useState("");
   const [report, setReport] = useState<ResumeReport | null>(null);
@@ -166,16 +142,6 @@ export function ResumeChecker() {
             className="text-[#8a8a8a] hover:text-white"
           >
             {pasting ? "hide text box" : "or paste your text"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setText(SAMPLE);
-              run(SAMPLE);
-            }}
-            className="text-[#666] underline underline-offset-4 hover:text-white"
-          >
-            try an example
           </button>
         </div>
         <span className="flex items-center gap-2 text-[#8a8a8a]">
