@@ -9,53 +9,92 @@ export * from "./filters";
 
 // ── The pool ─────────────────────────────────────────────────────────────────
 
-type PoolJob = Omit<ListedJob, "snippet" | "match" | "insight"> & { regions: Region[]; haystack: string; insight: JobInsight | null };
+/** What filtering and ranking need. Display-only fields (source, apply_url, snippet) come with the page. */
+type PoolRow = Omit<JobRow, "snippet" | "source" | "apply_url">;
+type PoolJob = Omit<ListedJob, "snippet" | "match" | "insight" | "source" | "apply_url"> & {
+  regions: Region[];
+  haystack: string;
+  insight: JobInsight | null;
+};
 
-const ROW = "id, source, company_name, title, location, remote, employment_type, department, salary, tags, apply_url, posted_at";
+const ROW = "id, company_name, title, location, remote, employment_type, department, salary, tags, posted_at";
 const INSIGHT = "job_insights(role, level, min_years, required_skills, nice_skills, visa)";
 
 /** PostgREST returns a one-to-one embed as an object, or as an array on older schemas. */
 const embedded = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
 
+type RawJob = PoolRow & { job_insights?: JobInsight | JobInsight[] | null };
+
 /**
- * Every open job, without snippets, with role, level, region and work mode read from it.
- * Cached for an hour; the sync cron revalidates the "jobs" tag. A few thousand rows is small
- * enough to filter and rank in memory, which lets the ranking use the whole set.
+ * The pool is split into 16 buckets by the first hex digit of the job's id. Buckets don't shift
+ * when jobs are added or closed (unlike offset pages), so each one can be fetched and cached on
+ * its own, all at once, and each stays far below the remote cache's per-item size limit.
  */
-async function loadPool(): Promise<PoolJob[]> {
-  "use cache";
+const BUCKETS = Array.from({ length: 16 }, (_, i) => i.toString(16));
+const bucketStart = (hex: string) => `${hex}0000000-0000-0000-0000-000000000000`;
+
+/**
+ * One bucket of open jobs, in Vercel's shared runtime cache so a cold server instance reads it in
+ * one quick lookup instead of querying the database. Revalidated with the "jobs" tag by the crons.
+ */
+async function loadBucket(i: number): Promise<RawJob[]> {
+  "use cache: remote";
   cacheLife("hours");
   cacheTag("jobs");
 
   const db = adminClient();
   if (!db) return [];
 
-  type Row = Omit<JobRow, "snippet"> & { job_insights?: JobInsight | JobInsight[] | null };
-  const rows: Row[] = [];
+  const rows: RawJob[] = [];
   // Before the job_insights migration is applied the embed fails; fall back to plain rows.
   let select = `${ROW}, ${INSIGHT}`;
-  // PostgREST answers at most 1000 rows a request.
+  // PostgREST answers at most 1000 rows a request; a bucket only needs more past ~16k open jobs.
   for (let from = 0; from < 20_000; from += 1000) {
-    const { data, error } = await db
-      .from("jobs")
-      .select(select)
-      .is("closed_at", null)
-      .order("posted_at", { ascending: false, nullsFirst: false })
-      .order("id")
-      .range(from, from + 999);
+    let q = db.from("jobs").select(select).is("closed_at", null).gte("id", bucketStart(BUCKETS[i]));
+    if (i < BUCKETS.length - 1) q = q.lt("id", bucketStart(BUCKETS[i + 1]));
+    const { data, error } = await q.order("id").range(from, from + 999);
     if (error && select !== ROW && from === 0) {
-      console.warn("loadPool: reading without insights (apply the job_insights migration):", error.message);
+      console.warn("loadBucket: reading without insights (apply the job_insights migration):", error.message);
       select = ROW;
       from -= 1000;
       continue;
     }
     if (error) {
-      console.error("loadPool:", error.message);
-      break;
+      // Throwing keeps a failed read out of the cache.
+      throw new Error(`loadBucket ${i}: ${error.message}`);
     }
-    rows.push(...((data ?? []) as unknown as Row[]));
+    rows.push(...((data ?? []) as unknown as RawJob[]));
     if (!data || data.length < 1000) break;
   }
+  return rows;
+}
+
+const byNewest = (a: RawJob, b: RawJob) =>
+  (b.posted_at ? Date.parse(b.posted_at) : -Infinity) - (a.posted_at ? Date.parse(a.posted_at) : -Infinity) ||
+  (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/**
+ * Every open job, newest first, with role, level, region and work mode read from it. The raw
+ * buckets live in the shared cache; this classified copy is kept in each instance's memory.
+ * A few thousand rows is small enough to filter and rank in memory, which lets the ranking use
+ * the whole set.
+ */
+async function loadPool(): Promise<PoolJob[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("jobs");
+
+  const settled = await Promise.allSettled(BUCKETS.map((_, i) => loadBucket(i)));
+  const seen = new Set<string>();
+  const rows: RawJob[] = [];
+  for (const s of settled) {
+    if (s.status === "rejected") {
+      console.error("loadPool:", s.reason instanceof Error ? s.reason.message : s.reason);
+      continue;
+    }
+    for (const r of s.value) if (!seen.has(r.id) && seen.add(r.id)) rows.push(r);
+  }
+  rows.sort(byNewest);
 
   return rows.map(({ job_insights, ...r }) => {
     const mode = modeOf(r);
@@ -76,21 +115,27 @@ async function loadPool(): Promise<PoolJob[]> {
   });
 }
 
-type Details = { snippet: string | null; insight: ListedJob["insight"] };
+type Details = Pick<JobRow, "source" | "apply_url" | "snippet"> & { insight: ListedJob["insight"] };
 
-/** Snippets and insight summaries for one page of results. */
+/** Source, apply link, snippet and insight summary for one page of results. */
 async function loadDetails(ids: string[]): Promise<Map<string, Details>> {
   const db = adminClient();
   if (!db || !ids.length) return new Map();
-  type Row = { id: string; snippet: string | null; job_insights?: ListedJob["insight"] | ListedJob["insight"][] };
+  type Row = Pick<JobRow, "id" | "source" | "apply_url" | "snippet"> & {
+    job_insights?: ListedJob["insight"] | ListedJob["insight"][];
+  };
+  const base = "id, source, apply_url, snippet";
   let res: { data: unknown[] | null; error: { message: string } | null } = await db
     .from("jobs")
-    .select("id, snippet, job_insights(summary, requirements, visa)")
+    .select(`${base}, job_insights(summary, requirements, visa)`)
     .in("id", ids);
-  if (res.error) res = await db.from("jobs").select("id, snippet").in("id", ids);
+  if (res.error) res = await db.from("jobs").select(base).in("id", ids);
   if (res.error) console.error("loadDetails:", res.error.message);
   return new Map(
-    ((res.data ?? []) as unknown as Row[]).map((r) => [r.id, { snippet: r.snippet, insight: embedded(r.job_insights ?? null) }]),
+    ((res.data ?? []) as unknown as Row[]).map((r) => [
+      r.id,
+      { source: r.source, apply_url: r.apply_url, snippet: r.snippet, insight: embedded(r.job_insights ?? null) },
+    ]),
   );
 }
 
@@ -155,14 +200,18 @@ export async function browseJobs(f: JobFilters, profile: Profile | null = null, 
 
   const page = ordered.slice(f.page * PAGE_SIZE, f.page * PAGE_SIZE + PAGE_SIZE);
   const details = await loadDetails(page.map((j) => j.id));
-  const jobs: ListedJob[] = page.map((j) => {
+  // A job closed since the pool was cached has no details row; leave it out rather than show a dead link.
+  const jobs: ListedJob[] = page.flatMap((j) => {
     const { regions, haystack, insight, ...row } = j;
     void regions;
     void haystack;
     const d = details.get(j.id);
+    if (!d) return [];
     // What the model read wins over what the title alone suggested.
     return {
       ...row,
+      source: d.source,
+      apply_url: d.apply_url,
       role: insight?.role ?? row.role,
       level: insight?.level ?? row.level,
       snippet: d?.snippet ?? null,
