@@ -11,12 +11,12 @@ export const metadata: Metadata = {
 
 export default function SignInPage() {
   return (
-    <div className="flex min-h-svh flex-col bg-[#0a0a0a] px-4 text-[#ededed]">
+    <div className="flex min-h-svh flex-col bg-[#000000] px-4 text-[#ededed]">
       <header className="mx-auto flex h-16 w-full max-w-md items-center">
-        <Link href="/" className="flex items-center gap-2.5 font-bold tracking-[-0.05em]">
+        <Link href="/" className="flex items-center gap-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={28} height={28} />
-          wowresume
+          <span className="font-dot text-[22px] lowercase tracking-normal">wowresume</span>
         </Link>
       </header>
       <main className="mx-auto w-full max-w-md flex-1 pb-24 pt-12 sm:pt-20">

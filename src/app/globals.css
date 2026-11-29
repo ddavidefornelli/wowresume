@@ -1,22 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* The whole product is a dark, monochrome device UI with one signal colour. */
+  --background: #000000;
+  --foreground: #ededed;
+  --signal: #e8242c;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-signal: var(--signal);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-mono: var(--font-space-mono);
+  --font-dot: var(--font-doto);
 }
 
 body {
@@ -24,6 +22,30 @@ body {
   color: var(--foreground);
 }
 
+::selection {
+  background: var(--signal);
+  color: #fff;
+}
+
+/* Components sit below utilities so Tailwind classes can still override them. */
+@layer components {
+  /* Dot-matrix display type, like a phone's glyph readout. */
+  .font-dot {
+    font-family: var(--font-dot);
+    font-weight: 700;
+    font-variation-settings: "ROND" 100;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  /* A faint dot grid, the surface everything sits on. */
+  .dot-grid {
+    background-image: radial-gradient(circle at center, rgb(255 255 255 / 0.09) 1px, transparent 1.4px);
+    background-size: 16px 16px;
+    background-position: -8px -8px;
+  }
+
+}
 @theme {
   --animate-step-in: step-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-grow: grow 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;

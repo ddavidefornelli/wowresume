@@ -81,16 +81,16 @@ export function Dashboard() {
 
   return (
     <div className="animate-step-in">
-      <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#4ade80]">
+      <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#e8242c]">
         {now.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
       </div>
-      <h1 className="mt-3 text-[40px] font-bold leading-[0.95] tracking-[-0.06em] sm:text-6xl">
+      <h1 className="font-dot mt-3 text-[44px] leading-[0.92] sm:text-[68px]">
         {greeting(now.getHours())}
         {first ? `, ${first}` : ""}.
       </h1>
 
       <form action="/jobs" className="group relative mt-8">
-        <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#555] transition-colors group-focus-within:text-[#4ade80]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#555] transition-colors group-focus-within:text-[#e8242c]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5" />
         </svg>
         <input
@@ -99,7 +99,7 @@ export function Dashboard() {
           maxLength={80}
           placeholder="Search roles, companies, places"
           aria-label="Search jobs"
-          className="h-14 w-full rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] pl-13 pr-20 text-[16px] outline-none transition placeholder:text-[#555] focus:border-[#4ade80]/50 focus:bg-[#111] focus:shadow-[0_0_0_4px_rgba(74,222,128,0.08)] sm:h-16 sm:text-[17px]"
+          className="h-14 w-full rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] pl-13 pr-20 text-[16px] outline-none transition placeholder:text-[#555] focus:border-[#e8242c]/50 focus:bg-[#111] focus:shadow-[0_0_0_4px_rgba(74,222,128,0.08)] sm:h-16 sm:text-[17px]"
         />
         <button
           type="button"
@@ -114,7 +114,7 @@ export function Dashboard() {
           <Link
             key={c.label}
             href={c.href}
-            className="rounded-full border border-[#1f1f1f] px-3 py-1.5 text-[13px] text-[#a3a3a3] transition-colors hover:border-[#4ade80]/40 hover:text-white"
+            className="rounded-full border border-[#1f1f1f] px-3 py-1.5 text-[13px] text-[#a3a3a3] transition-colors hover:border-[#e8242c]/40 hover:text-white"
           >
             {c.label}
           </Link>
@@ -139,12 +139,12 @@ export function Dashboard() {
             </p>
             <div className="mt-6 flex gap-1.5" aria-hidden="true">
               {parts.map((p) => (
-                <span key={p.label} className={`h-1.5 flex-1 rounded-full ${p.done ? "bg-[#4ade80]" : "bg-[#1f1f1f]"}`} />
+                <span key={p.label} className={`h-1.5 flex-1 rounded-full ${p.done ? "bg-white" : "bg-[#1f1f1f]"}`} />
               ))}
             </div>
             <Link
               href="/resume"
-              className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold text-[#4ade80] after:absolute after:inset-0 after:z-10 after:rounded-3xl"
+              className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold text-[#e8242c] after:absolute after:inset-0 after:z-10 after:rounded-3xl"
             >
               {started ? "Continue editing" : "Build it now"}
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
@@ -174,7 +174,7 @@ export function Dashboard() {
                     <li key={s.title} className="flex gap-3">
                       <span
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-[11px] ${
-                          check ? "bg-[#4ade80] text-[#0a0a0a]" : "border border-[#2a2a2a] text-[#777]"
+                          check ? "bg-white text-black" : "border border-[#2a2a2a] text-[#777]"
                         }`}
                       >
                         {check ? "✓" : i + 1}
@@ -189,7 +189,7 @@ export function Dashboard() {
               </ol>
               {plan.interviewingBy && (
                 <div className="mt-auto pt-6 text-[13px] text-[#8a8a8a]">
-                  Aim: interviewing by <span className="font-semibold text-[#4ade80]">{plan.interviewingBy}</span>
+                  Aim: interviewing by <span className="font-semibold text-[#e8242c]">{plan.interviewingBy}</span>
                 </div>
               )}
             </>
@@ -201,7 +201,7 @@ export function Dashboard() {
               </p>
               <Link
                 href="/welcome"
-                className="mt-6 inline-flex h-10 w-fit items-center rounded-full bg-[#ededed] lg:mt-auto px-5 text-sm font-semibold text-[#0a0a0a] hover:bg-white"
+                className="mt-6 inline-flex h-10 w-fit items-center rounded-full bg-[#ededed] lg:mt-auto px-5 text-sm font-semibold text-[#000000] hover:bg-white"
               >
                 Build my plan
               </Link>

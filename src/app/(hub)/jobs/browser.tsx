@@ -120,7 +120,7 @@ export function JobsBrowser({
   return (
     <>
       {ready && (profile ? (
-        <section className="mt-8 rounded-2xl border border-[#4ade80]/20 bg-[#4ade80]/[0.04] p-4 sm:p-5">
+        <section className="mt-8 rounded-2xl border border-[#e8242c]/20 bg-[#e8242c]/[0.04] p-4 sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <p className="text-[15px] font-medium">Picked for you</p>
@@ -137,8 +137,8 @@ export function JobsBrowser({
               }}
               className={`shrink-0 self-start rounded-full border px-4 py-2 text-sm font-medium transition-colors sm:self-center ${
                 filters.relocate
-                  ? "border-[#4ade80] bg-[#4ade80] text-[#0a0a0a]"
-                  : "border-[#333] text-[#cfcfcf] hover:border-[#4ade80]/60"
+                  ? "border-[#e8242c] bg-[#e8242c] text-white"
+                  : "border-[#333] text-[#cfcfcf] hover:border-[#e8242c]/60"
               }`}
             >
               {filters.relocate ? "✓ Willing to relocate" : "Willing to relocate"}
@@ -160,9 +160,9 @@ export function JobsBrowser({
                   placeholder="City, country"
                   aria-label="Where you are"
                   maxLength={120}
-                  className="h-9 min-w-0 flex-1 rounded-full border border-[#333] bg-[#111] px-4 text-sm text-[#ededed] outline-none focus:border-[#4ade80]/60 sm:w-64"
+                  className="h-9 min-w-0 flex-1 rounded-full border border-[#333] bg-[#111] px-4 text-sm text-[#ededed] outline-none focus:border-[#e8242c]/60 sm:w-64"
                 />
-                <button type="submit" className="h-9 rounded-full bg-[#ededed] px-4 text-sm font-medium text-[#0a0a0a] hover:bg-white">
+                <button type="submit" className="h-9 rounded-full bg-[#ededed] px-4 text-sm font-medium text-[#000000] hover:bg-white">
                   Save
                 </button>
               </form>
@@ -186,7 +186,7 @@ export function JobsBrowser({
                     setPlaceDraft(place);
                     setEditingPlace(true);
                   }}
-                  className="text-[#4ade80] underline-offset-2 hover:underline"
+                  className="text-[#e8242c] underline-offset-2 hover:underline"
                 >
                   {place ? "Change" : "Set location"}
                 </button>
@@ -197,13 +197,13 @@ export function JobsBrowser({
       ) : (
         <a
           href="/resume"
-          className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[#262626] bg-[#0f0f0f] p-4 text-sm hover:border-[#4ade80]/50 sm:p-5"
+          className="mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[#262626] bg-[#0f0f0f] p-4 text-sm hover:border-[#e8242c]/50 sm:p-5"
         >
           <span>
             <span className="block text-[15px] font-medium text-[#ededed]">See the jobs you&apos;re most likely to get</span>
             <span className="mt-0.5 block text-[#8a8a8a]">Add your resume and we rank every role by how well you fit it.</span>
           </span>
-          <span className="text-[#4ade80]" aria-hidden="true">→</span>
+          <span className="text-[#e8242c]" aria-hidden="true">→</span>
         </a>
       ))}
 
@@ -261,7 +261,7 @@ export function JobsBrowser({
 // ── Filters ──────────────────────────────────────────────────────────────────
 
 const selectCls =
-  "h-10 min-w-0 rounded-full border border-[#262626] bg-[#111] pl-4 pr-8 text-sm text-[#cfcfcf] outline-none hover:border-[#3a3a3a] focus:border-[#4ade80]/60 data-[on=true]:border-[#4ade80]/50 data-[on=true]:text-[#ededed]";
+  "h-10 min-w-0 rounded-full border border-[#262626] bg-[#111] pl-4 pr-8 text-sm text-[#cfcfcf] outline-none hover:border-[#3a3a3a] focus:border-[#e8242c]/60 data-[on=true]:border-[#e8242c]/50 data-[on=true]:text-[#ededed]";
 
 function Filters({
   filters, facets, set, personalized,
@@ -302,7 +302,7 @@ function Filters({
           placeholder="Title, company, skill or city"
           aria-label="Search jobs"
           maxLength={80}
-          className="h-12 w-full flex-1 rounded-full border border-[#262626] bg-[#111] px-5 text-[15px] outline-none placeholder:text-[#666] focus:border-[#4ade80]/60"
+          className="h-12 w-full flex-1 rounded-full border border-[#262626] bg-[#111] px-5 text-[15px] outline-none placeholder:text-[#666] focus:border-[#e8242c]/60"
         />
         {personalized && (
           <div role="radiogroup" aria-label="Sort" className="hidden h-12 shrink-0 items-center rounded-full border border-[#262626] bg-[#111] p-1 sm:flex">
@@ -313,7 +313,7 @@ function Filters({
                 role="radio"
                 aria-checked={filters.sort === s}
                 onClick={() => set({ sort: s })}
-                className={`h-full rounded-full px-4 text-sm ${filters.sort === s ? "bg-[#ededed] font-medium text-[#0a0a0a]" : "text-[#9a9a9a] hover:text-[#ededed]"}`}
+                className={`h-full rounded-full px-4 text-sm ${filters.sort === s ? "bg-[#ededed] font-medium text-[#000000]" : "text-[#9a9a9a] hover:text-[#ededed]"}`}
               >
                 {s === "match" ? "Best fit" : "Newest"}
               </button>
@@ -353,16 +353,16 @@ function Filters({
         )}
         <label
           data-on={filters.salary}
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#262626] bg-[#111] px-4 text-sm text-[#cfcfcf] hover:border-[#3a3a3a] data-[on=true]:border-[#4ade80]/50"
+          className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#262626] bg-[#111] px-4 text-sm text-[#cfcfcf] hover:border-[#3a3a3a] data-[on=true]:border-[#e8242c]/50"
         >
-          <input type="checkbox" checked={filters.salary} onChange={(e) => set({ salary: e.target.checked })} className="h-4 w-4 accent-[#4ade80]" />
+          <input type="checkbox" checked={filters.salary} onChange={(e) => set({ salary: e.target.checked })} className="h-4 w-4 accent-[#e8242c]" />
           Shows pay
         </label>
         <label
           data-on={filters.visa}
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#262626] bg-[#111] px-4 text-sm text-[#cfcfcf] hover:border-[#3a3a3a] data-[on=true]:border-[#4ade80]/50"
+          className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#262626] bg-[#111] px-4 text-sm text-[#cfcfcf] hover:border-[#3a3a3a] data-[on=true]:border-[#e8242c]/50"
         >
-          <input type="checkbox" checked={filters.visa} onChange={(e) => set({ visa: e.target.checked })} className="h-4 w-4 accent-[#4ade80]" />
+          <input type="checkbox" checked={filters.visa} onChange={(e) => set({ visa: e.target.checked })} className="h-4 w-4 accent-[#e8242c]" />
           Sponsors visas
         </label>
       </div>
@@ -383,8 +383,8 @@ const SOURCE_LABEL: Record<ListedJob["source"], string> = {
 const dateFmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 function fitLabel(score: number) {
-  if (score >= 78) return { text: "Strong fit", ring: "#4ade80", cls: "text-[#4ade80]" };
-  if (score >= 60) return { text: "Good fit", ring: "#86efac", cls: "text-[#86efac]" };
+  if (score >= 78) return { text: "Strong fit", ring: "#e8242c", cls: "text-[#e8242c]" };
+  if (score >= 60) return { text: "Good fit", ring: "#ffffff", cls: "text-white" };
   if (score >= 45) return { text: "Worth a look", ring: "#a3a3a3", cls: "text-[#bdbdbd]" };
   return { text: "Long shot", ring: "#525252", cls: "text-[#8a8a8a]" };
 }
@@ -431,7 +431,7 @@ function Breakdown({ job }: { job: ListedJob }) {
               <span className="font-mono tabular-nums">{m.parts[k]}</span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#1c1c1c]">
-              <div className="h-full rounded-full bg-[#4ade80]" style={{ width: `${m.parts[k]}%`, opacity: 0.35 + m.parts[k] / 160 }} />
+              <div className="h-full rounded-full bg-white" style={{ width: `${m.parts[k]}%`, opacity: 0.35 + m.parts[k] / 160 }} />
             </div>
           </div>
         ))}
@@ -442,7 +442,7 @@ function Breakdown({ job }: { job: ListedJob }) {
           <p className="text-xs uppercase tracking-[0.15em] text-[#666]">You have</p>
           <p className="mt-1.5 flex flex-wrap gap-1.5">
             {m.have.map((s) => (
-              <span key={s} className="rounded-full bg-[#4ade80]/10 px-2 py-0.5 text-xs text-[#4ade80]">
+              <span key={s} className="rounded-full bg-[#e8242c]/10 px-2 py-0.5 text-xs text-[#e8242c]">
                 ✓ {s}
               </span>
             ))}
@@ -464,7 +464,7 @@ function Breakdown({ job }: { job: ListedJob }) {
                     target="_blank"
                     rel="noopener"
                     onClick={() => posthog.capture("job_learn_clicked", { skill: s })}
-                    className="truncate text-xs text-[#4ade80] hover:underline"
+                    className="truncate text-xs text-[#e8242c] hover:underline"
                   >
                     {l.label} ↗
                   </a>
@@ -481,7 +481,7 @@ function Breakdown({ job }: { job: ListedJob }) {
           </p>
         </div>
       ) : m.have.length > 0 ? (
-        <p className="text-xs text-[#86efac]">Your resume covers every skill this posting asks for.</p>
+        <p className="text-xs text-[#ff6b70]">Your resume covers every skill this posting asks for.</p>
       ) : null}
 
       {m.bonus.length > 0 && (
@@ -514,7 +514,7 @@ export function JobCard({ job, applyHref }: { job: ListedJob; applyHref: string 
           <h2 className="mt-0.5 text-lg font-semibold leading-snug tracking-[-0.02em]">{job.title}</h2>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#8a8a8a]">
             {job.mode !== "onsite" && (
-              <span className="rounded-full bg-[#4ade80]/10 px-2 py-0.5 text-xs font-medium text-[#4ade80]">
+              <span className="rounded-full bg-[#e8242c]/10 px-2 py-0.5 text-xs font-medium text-[#e8242c]">
                 {job.mode === "remote" ? "Remote" : "Hybrid"}
               </span>
             )}
@@ -528,7 +528,7 @@ export function JobCard({ job, applyHref }: { job: ListedJob; applyHref: string 
         </div>
         <div className="flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-3">
           {job.match && <ScoreRing score={job.match.score} />}
-          <a {...linkProps} onClick={onApply} className="rounded-full bg-[#ededed] px-4 py-2 text-sm font-medium text-[#0a0a0a] hover:bg-white">
+          <a {...linkProps} onClick={onApply} className="rounded-full bg-[#ededed] px-4 py-2 text-sm font-medium text-[#000000] hover:bg-white">
             {external ? "Apply ↗" : "Apply"}
           </a>
         </div>

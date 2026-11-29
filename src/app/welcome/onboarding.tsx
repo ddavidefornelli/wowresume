@@ -120,8 +120,8 @@ export function Onboarding() {
 
   return (
     // ph-no-capture: PostHog autocapture and session replay skip this flow, so answers never reach analytics.
-    <div className="ph-no-capture flex min-h-svh flex-col bg-[#0a0a0a] text-[#ededed]">
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-4 bg-[#0a0a0a]/90 px-4 backdrop-blur sm:px-6">
+    <div className="ph-no-capture flex min-h-svh flex-col bg-[#000000] text-[#ededed]">
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-4 bg-[#000000]/90 px-4 backdrop-blur sm:px-6">
         <div className="flex w-8 justify-start">
           {showBack && (
             <button
@@ -136,15 +136,15 @@ export function Onboarding() {
             </button>
           )}
         </div>
-        <Link href="/" className="text-[15px] font-semibold tracking-[-0.04em]">
-          wowresume<span className="text-[#4ade80]">.</span>
+        <Link href="/" className="font-dot text-[20px] lowercase tracking-normal">
+          wowresume<span className="text-[#e8242c]">.</span>
         </Link>
         <div className="flex flex-1 items-center gap-4">
           {qIndex >= 0 && (
             <>
               <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-[#1c1c1c]">
                 <div
-                  className="h-full rounded-full bg-[#4ade80] transition-[width] duration-500 ease-out"
+                  className="h-full rounded-full bg-[#e8242c] transition-[width] duration-500 ease-out"
                   style={{ width: `${((qIndex + 1) / QUESTIONS.length) * 100}%` }}
                 />
               </div>
@@ -332,7 +332,7 @@ function Step({ screen, a, set, next, go, persist }: StepProps) {
             className="mt-5 flex w-full items-center justify-between text-left text-[15px] text-[#d4d4d4]"
           >
             Open to relocating
-            <span className={`relative h-6 w-11 rounded-full transition-colors ${a.relocate ? "bg-[#4ade80]" : "bg-[#262626]"}`}>
+            <span className={`relative h-6 w-11 rounded-full transition-colors ${a.relocate ? "bg-[#e8242c]" : "bg-[#262626]"}`}>
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-[left] ${a.relocate ? "left-[22px]" : "left-0.5"}`} />
             </span>
           </button>
@@ -370,7 +370,7 @@ function Step({ screen, a, set, next, go, persist }: StepProps) {
             step={COMP_STEP}
             value={v}
             onChange={(e) => set("compMin", Number(e.target.value) || null)}
-            className="mt-5 w-full accent-[#4ade80]"
+            className="mt-5 w-full accent-[#e8242c]"
           />
           <Actions skip={() => { set("compMin", null); next(); }}>
             <Primary onClick={next}>Continue</Primary>
@@ -429,7 +429,7 @@ function Step({ screen, a, set, next, go, persist }: StepProps) {
               next();
             }}
           >
-            <div className="mt-6 flex items-center rounded-xl border border-[#1f1f1f] bg-[#111] px-4 focus-within:border-[#4ade80]/60">
+            <div className="mt-6 flex items-center rounded-xl border border-[#1f1f1f] bg-[#111] px-4 focus-within:border-[#e8242c]/60">
               <span className="font-mono text-sm text-[#666]">github.com/</span>
               <input
                 aria-label="GitHub username"
@@ -477,7 +477,7 @@ function Step({ screen, a, set, next, go, persist }: StepProps) {
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <Link
               href="/resume"
-              className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#4ade80] px-6 text-[15px] font-semibold text-[#0a0a0a] transition hover:bg-[#6ee7a0]"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#e8242c] px-6 text-[15px] font-semibold text-white transition hover:bg-[#ff3d44]"
             >
               Step 1: build your resume
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
@@ -533,7 +533,7 @@ function ResumeStep({ a, set, next, title }: { a: Answers; set: StepProps["set"]
           onFile(e.dataTransfer.files[0]);
         }}
         className={`mt-6 flex min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center transition-colors ${
-          dragging ? "border-[#4ade80]/70 bg-[#4ade80]/[0.05]" : "border-[#2a2a2a] bg-[#0f0f0f] hover:border-[#3a3a3a]"
+          dragging ? "border-[#e8242c]/70 bg-[#e8242c]/[0.05]" : "border-[#2a2a2a] bg-[#0f0f0f] hover:border-[#3a3a3a]"
         }`}
       >
         <input
@@ -547,9 +547,9 @@ function ResumeStep({ a, set, next, title }: { a: Answers; set: StepProps["set"]
         />
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1a1a1a]">
           {reading ? (
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#333] border-t-[#4ade80]" />
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#333] border-t-[#e8242c]" />
           ) : a.resumeFilename ? (
-            <span className="text-[#4ade80]">✓</span>
+            <span className="text-[#e8242c]">✓</span>
           ) : (
             <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#ccc]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
@@ -562,7 +562,7 @@ function ResumeStep({ a, set, next, title }: { a: Answers; set: StepProps["set"]
         <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#666]">
           {a.resumeFilename && !reading ? "Click to replace" : "PDF or DOCX"}
         </span>
-        {error && <span className="mt-4 text-sm text-[#f87171]">{error}</span>}
+        {error && <span className="mt-4 text-sm text-[#ff5a5f]">{error}</span>}
       </label>
       <div className="mt-6 flex justify-center gap-6">
         {a.resumeFilename ? (
@@ -616,14 +616,14 @@ function Building({ a, onDone }: { a: Answers; onDone: () => void }) {
       <ul className="mt-8 space-y-3 font-mono text-sm">
         {lines.map((l, n) => (
           <li key={l} className={`flex items-center gap-3 transition-opacity duration-300 ${n > i ? "opacity-0" : n === i ? "opacity-60" : "opacity-100"}`}>
-            <span className={n < i ? "text-[#4ade80]" : "text-[#555]"}>{n < i ? "✓" : "›"}</span>
+            <span className={n < i ? "text-[#e8242c]" : "text-[#555]"}>{n < i ? "✓" : "›"}</span>
             <span className="text-[#bdbdbd]">{l}</span>
           </li>
         ))}
       </ul>
       <div className="mt-10 h-[3px] overflow-hidden rounded-full bg-[#1c1c1c]">
         <div
-          className="h-full rounded-full bg-[#4ade80] transition-[width] ease-linear"
+          className="h-full rounded-full bg-[#e8242c] transition-[width] ease-linear"
           style={{ width: `${Math.min(100, (i / lines.length) * 100)}%`, transitionDuration: `${BUILD_MS}ms` }}
         />
       </div>
@@ -641,7 +641,7 @@ function PlanView({ a, saved, children }: { a: Answers; saved?: boolean; childre
         <Title>You&apos;re in{a.firstName.trim() ? `, ${a.firstName.trim()}` : ""}.</Title>
       )}
       <div className={`flex items-start gap-2.5 font-mono text-[15px] ${saved ? "mt-4 text-[#a3a3a3]" : "mt-3"}`}>
-        <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ade80]" />
+        <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#e8242c]" />
         {plan.track}
       </div>
 
@@ -649,19 +649,19 @@ function PlanView({ a, saved, children }: { a: Answers; saved?: boolean; childre
         <div className="mt-9">
           <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.15em]">
             {marks.map((m, n) => (
-              <span key={m} className={n === 0 ? "text-[#ededed]" : n === 3 ? "text-[#4ade80]" : "text-[#555]"}>
+              <span key={m} className={n === 0 ? "text-[#ededed]" : n === 3 ? "text-[#e8242c]" : "text-[#555]"}>
                 {m}
               </span>
             ))}
           </div>
           <div className="relative mt-3 h-3">
             <div className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-[#2a2a2a]" />
-            <div className="animate-grow absolute right-1 top-1/2 h-[2px] w-[30%] origin-left -translate-y-1/2 bg-[#4ade80]" />
+            <div className="animate-grow absolute right-1 top-1/2 h-[2px] w-[30%] origin-left -translate-y-1/2 bg-[#e8242c]" />
             {[0, 1, 2, 3].map((n) => (
               <span
                 key={n}
                 className={`absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border ${
-                  n === 0 ? "border-white bg-white" : n === 3 ? "border-[#4ade80] bg-[#4ade80]" : "border-[#555] bg-[#0a0a0a]"
+                  n === 0 ? "border-white bg-white" : n === 3 ? "border-[#e8242c] bg-[#e8242c]" : "border-[#555] bg-[#000000]"
                 }`}
                 style={{ left: `calc(${(n / 3) * 100}% + ${n === 0 ? 4 : n === 3 ? -4 : 0}px)` }}
               />
@@ -670,7 +670,7 @@ function PlanView({ a, saved, children }: { a: Answers; saved?: boolean; childre
           {plan.months && (
             <div className="mt-3 flex justify-end gap-6 font-mono text-xs">
               {plan.interviewingBy && <span className="text-[#666]">interviewing by {plan.interviewingBy}</span>}
-              <span className="text-[#4ade80]">~{plan.months[0]} to {plan.months[1]} months</span>
+              <span className="text-[#e8242c]">~{plan.months[0]} to {plan.months[1]} months</span>
             </div>
           )}
         </div>
@@ -688,7 +688,7 @@ function PlanView({ a, saved, children }: { a: Answers; saved?: boolean; childre
       <ol className="mt-8 divide-y divide-[#1a1a1a] border-y border-[#1a1a1a]">
         {plan.steps.map((s, n) => (
           <li key={s.title} className="flex items-start gap-5 py-5">
-            <span className={`pt-0.5 font-mono text-xs ${n === 0 ? "text-[#4ade80]" : "text-[#555]"}`}>
+            <span className={`pt-0.5 font-mono text-xs ${n === 0 ? "text-[#e8242c]" : "text-[#555]"}`}>
               {String(n + 1).padStart(2, "0")}
             </span>
             <div>
@@ -718,7 +718,7 @@ function SaveStep({ a }: { a: Answers }) {
       <div className="mt-7 rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-5">
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#666]">Your path</div>
         <div className="mt-2 flex items-start gap-2.5 font-mono text-[15px]">
-          <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ade80]" />
+          <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#e8242c]" />
           {plan.track}
         </div>
         {plan.months && (
@@ -747,11 +747,11 @@ function toggle(list: string[], v: string) {
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return <div className="font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-[#4ade80]">{children}</div>;
+  return <div className="font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-[#e8242c]">{children}</div>;
 }
 
 function Title({ children }: { children: ReactNode }) {
-  return <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[40px]">{children}</h1>;
+  return <h1 className="font-dot mt-3 text-[36px] leading-[0.95] sm:text-[48px]">{children}</h1>;
 }
 
 function Sub({ children }: { children: ReactNode }) {
@@ -779,7 +779,7 @@ function Primary({ children, onClick, disabled, type = "button" }: {
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#4ade80] px-6 text-[15px] font-semibold text-[#0a0a0a] transition hover:bg-[#6ee7a0] disabled:cursor-not-allowed disabled:opacity-30"
+      className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#e8242c] px-6 text-[15px] font-semibold text-white transition hover:bg-[#ff3d44] disabled:cursor-not-allowed disabled:opacity-30"
     >
       {children}
       <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-enabled:group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -799,7 +799,7 @@ function TextInput({ value, onChange, id, ...rest }: {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={rest.placeholder}
-      className="mt-6 h-12 w-full rounded-xl border border-[#1f1f1f] bg-[#111] px-4 text-[15px] outline-none placeholder:text-[#555] focus:border-[#4ade80]/60"
+      className="mt-6 h-12 w-full rounded-xl border border-[#1f1f1f] bg-[#111] px-4 text-[15px] outline-none placeholder:text-[#555] focus:border-[#e8242c]/60"
       {...rest}
     />
   );
@@ -815,13 +815,13 @@ function OptionButton({ selected, onClick, children, check }: {
       aria-pressed={selected}
       className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left text-[15px] transition-colors ${
         selected
-          ? "border-[#4ade80]/70 bg-[#4ade80]/[0.07] text-white"
+          ? "border-[#e8242c]/70 bg-[#e8242c]/[0.07] text-white"
           : "border-[#1f1f1f] bg-[#111] text-[#d4d4d4] hover:border-[#333] hover:bg-[#151515]"
       }`}
     >
       {children}
       {check && (
-        <span className={`ml-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold ${selected ? "border-[#4ade80] bg-[#4ade80] text-[#0a0a0a]" : "border-[#333]"}`}>
+        <span className={`ml-3 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[11px] font-bold ${selected ? "border-[#e8242c] bg-[#e8242c] text-white" : "border-[#333]"}`}>
           {selected ? "✓" : ""}
         </span>
       )}
@@ -866,7 +866,7 @@ function Chips({ all, value, onChange, addPlaceholder }: {
               aria-pressed={on}
               onClick={() => onChange(toggle(value, c))}
               className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-                on ? "border-[#4ade80]/70 bg-[#4ade80]/10 text-white" : "border-[#262626] text-[#a3a3a3] hover:border-[#3a3a3a] hover:text-white"
+                on ? "border-[#e8242c]/70 bg-[#e8242c]/10 text-white" : "border-[#262626] text-[#a3a3a3] hover:border-[#3a3a3a] hover:text-white"
               }`}
             >
               {c}
@@ -886,7 +886,7 @@ function Chips({ all, value, onChange, addPlaceholder }: {
         onBlur={add}
         aria-label={addPlaceholder}
         placeholder={`+ ${addPlaceholder}`}
-        className="mt-5 h-11 w-full rounded-xl border border-[#1f1f1f] bg-[#111] px-4 text-sm outline-none placeholder:text-[#555] focus:border-[#4ade80]/60"
+        className="mt-5 h-11 w-full rounded-xl border border-[#1f1f1f] bg-[#111] px-4 text-sm outline-none placeholder:text-[#555] focus:border-[#e8242c]/60"
       />
     </>
   );
@@ -896,9 +896,9 @@ function Fact({ figure, children, onNext }: { figure: string; children: ReactNod
   return (
     <>
       <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#666]">Did you know</div>
-      <div className="mt-4 text-5xl font-semibold tracking-[-0.05em] text-[#4ade80] sm:text-6xl">{figure}</div>
+      <div className="mt-4 text-5xl font-semibold tracking-[-0.05em] text-[#e8242c] sm:text-6xl">{figure}</div>
       <p className="mt-4 max-w-md text-lg leading-snug text-[#d4d4d4]">{children}</p>
-      <button type="button" onClick={onNext} className="mt-8 inline-flex items-center gap-2 text-[15px] text-[#ededed] hover:text-[#4ade80]">
+      <button type="button" onClick={onNext} className="mt-8 inline-flex items-center gap-2 text-[15px] text-[#ededed] hover:text-[#e8242c]">
         Continue <span aria-hidden="true">→</span>
       </button>
     </>

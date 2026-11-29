@@ -49,7 +49,7 @@ export function SignInOptions({ next, source }: { next: string; source: string }
   return (
     <>
       {state === "sent" ? (
-        <div className="mt-7 rounded-2xl border border-[#4ade80]/25 bg-[#4ade80]/[0.04] p-5">
+        <div className="mt-7 rounded-2xl border border-[#e8242c]/25 bg-[#e8242c]/[0.04] p-5">
           <div className="font-semibold">Check your email</div>
           <p className="mt-1 text-sm text-[#a3a3a3]">
             We sent a sign-in link to {email.trim()}. Open it on this device to continue.
@@ -64,7 +64,7 @@ export function SignInOptions({ next, source }: { next: string; source: string }
             type="button"
             onClick={google}
             disabled={state !== "idle"}
-            className="mt-7 flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#ededed] text-[15px] font-semibold text-[#0a0a0a] transition-colors hover:bg-white disabled:opacity-60"
+            className="mt-7 flex h-12 w-full items-center justify-center gap-3 rounded-full bg-[#ededed] text-[15px] font-semibold text-[#000000] transition-colors hover:bg-white disabled:opacity-60"
           >
             <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" />
@@ -91,7 +91,7 @@ export function SignInOptions({ next, source }: { next: string; source: string }
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@email.com"
-              className="h-12 flex-1 rounded-full border border-[#262626] bg-[#111] px-5 text-[15px] outline-none placeholder:text-[#555] focus:border-[#4ade80]/60"
+              className="h-12 flex-1 rounded-full border border-[#262626] bg-[#111] px-5 text-[15px] outline-none placeholder:text-[#555] focus:border-[#e8242c]/60"
             />
             <button
               type="submit"
@@ -104,7 +104,7 @@ export function SignInOptions({ next, source }: { next: string; source: string }
         </>
       )}
 
-      {authError && <p className="mt-4 text-sm text-[#f87171]">{authError}</p>}
+      {authError && <p className="mt-4 text-sm text-[#ff5a5f]">{authError}</p>}
     </>
   );
 }

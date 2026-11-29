@@ -47,11 +47,11 @@ export function HubNav({ account }: { account: ReactNode }) {
     <>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-start justify-around border-t border-[#161616] bg-[#0a0a0a]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-xl md:inset-y-0 md:left-0 md:right-auto md:h-auto md:w-[72px] md:flex-col md:items-center md:justify-start md:gap-2 md:border-r md:border-t-0 md:px-0 md:py-4 print:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-start justify-around border-t border-[#161616] bg-[#000000]/90 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur-xl md:inset-y-0 md:left-0 md:right-auto md:h-auto md:w-[72px] md:flex-col md:items-center md:justify-start md:gap-2 md:border-r md:border-t-0 md:px-0 md:py-4 print:hidden"
       >
         <Link href="/home" aria-label="wowresume home" className="mb-5 hidden md:block">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={34} height={34} className="transition-transform hover:rotate-[-6deg] hover:scale-105" />
+          <img src="/logo.svg" alt="" width={34} height={34} className="transition-transform hover:scale-110" />
         </Link>
 
         {NAV.map((item) => {
@@ -66,9 +66,9 @@ export function HubNav({ account }: { account: ReactNode }) {
               }`}
             >
               {active && (
-                <span aria-hidden="true" className="absolute -left-[14px] top-1/2 hidden h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#4ade80] md:block" />
+                <span aria-hidden="true" className="absolute -left-[14px] top-1/2 hidden h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#e8242c] md:block" />
               )}
-              <span className={active ? "text-[#4ade80] md:text-white" : ""}>{item.icon}</span>
+              <span className={active ? "text-[#e8242c] md:text-white" : ""}>{item.icon}</span>
               <span className="md:hidden">{item.label}</span>
               <Tip>{item.label}</Tip>
             </Link>
@@ -186,7 +186,7 @@ function Palette({ onClose }: { onClose: () => void }) {
                   i === active ? "bg-[#1a1a1a] text-white" : "text-[#a3a3a3]"
                 }`}
               >
-                <span className={i === active ? "text-[#4ade80]" : "text-[#555]"}>{a.icon}</span>
+                <span className={i === active ? "text-[#e8242c]" : "text-[#555]"}>{a.icon}</span>
                 <span className="flex-1 truncate">{a.label}</span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[#555]">{a.hint}</span>
               </button>

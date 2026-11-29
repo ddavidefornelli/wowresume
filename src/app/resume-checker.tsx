@@ -6,7 +6,7 @@ import { checkResume, type ResumeReport } from "@/lib/resume-check";
 import { readResumeFile } from "@/lib/read-resume-file";
 import { saveLead, type LeadState } from "./actions";
 
-const ACCENT = "#4ade80";
+const ACCENT = "#ffffff";
 const FREE_CHECKS = 3; // checks shown before the email unlock
 const STEP_MS = 650;
 const ANALYZE_STEPS = [
@@ -81,11 +81,12 @@ export function ResumeChecker() {
 
   return (
     <section id="check" className="w-full max-w-4xl scroll-mt-10 text-left">
-      <div className="font-mono text-sm font-semibold uppercase tracking-[0.25em] text-[#4ade80]">
-        Free tool!
+      <div className="flex items-center gap-2.5 font-mono text-[12px] uppercase tracking-[0.25em] text-[#a3a3a3]">
+        <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
+        Free tool / resume check
       </div>
-      <h2 className="mt-5 max-w-2xl text-4xl font-bold leading-[1.02] tracking-[-0.05em] sm:text-6xl">
-        Find out what&apos;s wrong with your resume.
+      <h2 className="font-dot mt-5 max-w-3xl text-[40px] leading-[0.95] sm:text-[64px]">
+        Find out what&apos;s wrong with your resume
       </h2>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#8a8a8a] sm:text-xl">
         Drop it in and get a free score in seconds. We check what recruiters look at first: numbers
@@ -105,7 +106,7 @@ export function ResumeChecker() {
         }}
         className={`mt-10 flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-[20px] border border-dashed px-6 py-12 text-center transition-colors ${
           dragging
-            ? "border-[#4ade80]/70 bg-[#4ade80]/[0.05]"
+            ? "border-[#e8242c]/70 bg-[#e8242c]/[0.05]"
             : "border-[#2a2a2a] bg-[#0f0f0f] hover:border-[#3a3a3a]"
         }`}
       >
@@ -120,7 +121,7 @@ export function ResumeChecker() {
         />
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1a1a1a]">
           {reading ? (
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#333] border-t-[#4ade80]" />
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#333] border-t-[#e8242c]" />
           ) : (
             <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#ccc]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
@@ -131,7 +132,7 @@ export function ResumeChecker() {
           {reading ? `Reading ${reading}…` : "Drop your resume, or click to choose"}
         </span>
         <span className="mt-2 font-mono text-xs uppercase tracking-[0.2em] text-[#666]">PDF or DOCX</span>
-        {fileError && <span className="mt-4 text-sm text-[#f87171]">{fileError}</span>}
+        {fileError && <span className="mt-4 text-sm text-[#ff5a5f]">{fileError}</span>}
       </label>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
@@ -164,13 +165,13 @@ export function ResumeChecker() {
             onChange={(e) => setText(e.target.value)}
             rows={10}
             placeholder="Open your resume, select all, copy, and paste it here."
-            className="w-full resize-y rounded-xl border border-[#1f1f1f] bg-[#0f0f0f] p-4 font-mono text-sm text-[#ddd] outline-none placeholder:text-[#555] focus:border-[#4ade80]/60"
+            className="w-full resize-y rounded-xl border border-[#1f1f1f] bg-[#0f0f0f] p-4 font-mono text-sm text-[#ddd] outline-none placeholder:text-[#555] focus:border-[#e8242c]/60"
           />
           <button
             type="button"
             disabled={tooShort}
             onClick={() => run(text)}
-            className="mt-3 rounded-full bg-[#4ade80] px-6 py-2.5 text-sm font-semibold text-[#0a0a0a] transition hover:bg-[#6ee7a0] disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-3 rounded-full bg-[#e8242c] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#ff3d44] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Check my resume
           </button>
@@ -184,12 +185,12 @@ export function ResumeChecker() {
           aria-live="polite"
         >
           <div className="flex items-center gap-3">
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#333] border-t-[#4ade80]" />
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#333] border-t-[#e8242c]" />
             <span className="font-medium">Checking your resume…</span>
           </div>
           <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-[#1c1c1c]">
             <div
-              className="h-full rounded-full bg-[#4ade80] transition-[width] duration-500 ease-out"
+              className="h-full rounded-full bg-[#e8242c] transition-[width] duration-500 ease-out"
               style={{ width: `${((step + 1) / ANALYZE_STEPS.length) * 100}%` }}
             />
           </div>
@@ -201,7 +202,7 @@ export function ResumeChecker() {
                   i > step ? "opacity-25" : "opacity-100"
                 }`}
               >
-                <span className={i < step ? "text-[#4ade80]" : "text-[#666]"}>
+                <span className={i < step ? "text-[#e8242c]" : "text-[#666]"}>
                   {i < step ? "✓" : i === step ? "›" : "·"}
                 </span>
                 <span className={i === step ? "text-[#ededed]" : "text-[#8a8a8a]"}>{label}</span>
@@ -216,7 +217,7 @@ export function ResumeChecker() {
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
             <ScoreRing score={report.score} />
             <div className="text-center sm:text-left">
-              <div className="text-2xl font-semibold tracking-[-0.03em]">{verdict(report.score)}</div>
+              <div className="font-dot text-[28px] leading-none">{verdict(report.score)}</div>
               <p className="mt-1 text-[#a3a3a3]">
                 {report.checks.filter((c) => !c.pass).length === 0
                   ? "Nice. Every check passed."
@@ -242,7 +243,7 @@ export function ResumeChecker() {
                 <div className="flex items-start gap-3">
                   <span
                     className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                      c.pass ? "bg-[#4ade80] text-[#0a0a0a]" : "bg-[#f87171]/15 text-[#f87171]"
+                      c.pass ? "bg-white text-black" : "bg-[#ff5a5f]/15 text-[#ff5a5f]"
                     }`}
                   >
                     {c.pass ? "✓" : "✕"}
@@ -260,7 +261,7 @@ export function ResumeChecker() {
                             {c.examples.map((e) => (
                               <li
                                 key={e}
-                                className="rounded-md border-l-2 border-[#f87171]/50 bg-[#141414] px-3 py-1.5 font-mono text-xs text-[#888]"
+                                className="rounded-md border-l-2 border-[#ff5a5f]/50 bg-[#141414] px-3 py-1.5 font-mono text-xs text-[#888]"
                               >
                                 {e}
                               </li>
@@ -278,7 +279,7 @@ export function ResumeChecker() {
           {!lead.ok && (
             <form
               action={formAction}
-              className="mt-6 rounded-xl border border-[#4ade80]/25 bg-[#4ade80]/[0.04] p-5"
+              className="mt-6 rounded-xl border border-[#e8242c]/25 bg-[#e8242c]/[0.04] p-5"
             >
               <div className="font-semibold">
                 See the other {report.checks.length - FREE_CHECKS} checks and how to fix each one
@@ -300,17 +301,17 @@ export function ResumeChecker() {
                   defaultValue={lead.email}
                   key={lead.email}
                   placeholder="you@email.com"
-                  className="flex-1 rounded-full border border-[#262626] bg-[#141414] px-4 py-2.5 text-sm outline-none placeholder:text-[#555] focus:border-[#4ade80]/60"
+                  className="flex-1 rounded-full border border-[#262626] bg-[#141414] px-4 py-2.5 text-sm outline-none placeholder:text-[#555] focus:border-[#e8242c]/60"
                 />
                 <button
                   type="submit"
                   disabled={pending}
-                  className="rounded-full bg-[#ededed] px-6 py-2.5 text-sm font-semibold text-[#0a0a0a] hover:bg-white disabled:opacity-60"
+                  className="rounded-full bg-[#ededed] px-6 py-2.5 text-sm font-semibold text-[#000000] hover:bg-white disabled:opacity-60"
                 >
                   {pending ? "Unlocking…" : "Show me the fixes"}
                 </button>
               </div>
-              {lead.error && <p className="mt-2 text-sm text-[#f87171]">{lead.error}</p>}
+              {lead.error && <p className="mt-2 text-sm text-[#ff5a5f]">{lead.error}</p>}
               <p className="mt-3 text-xs text-[#666]">
                 We&apos;ll also tell you when wowresume can rewrite it for you. Unsubscribe anytime.{" "}
                 <a href="/privacy" className="underline underline-offset-4 hover:text-[#a3a3a3]">
@@ -354,25 +355,30 @@ function ScoreRing({ score: target }: { score: number }) {
   const score = useCountUp(target);
   const r = 52;
   const c = 2 * Math.PI * r;
-  const color = score >= 85 ? ACCENT : score >= 60 ? "#facc15" : "#f87171";
+  const color = score >= 85 ? ACCENT : score >= 60 ? "#8a8a8a" : "#e8242c";
   return (
     <div className="relative h-[128px] w-[128px] shrink-0">
       <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90">
-        <circle cx="64" cy="64" r={r} fill="none" stroke="#1c1c1c" strokeWidth="9" />
-        <circle
-          cx="64"
-          cy="64"
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth="9"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - score / 100)}
-        />
+        {/* segmented like a glyph light: the ring is cut into short ticks */}
+        <mask id="score-ticks">
+          <circle cx="64" cy="64" r={r} fill="none" stroke="#fff" strokeWidth="10" strokeDasharray="3 2.45" />
+        </mask>
+        <g mask="url(#score-ticks)">
+          <circle cx="64" cy="64" r={r} fill="none" stroke="#1f1f1f" strokeWidth="10" />
+          <circle
+            cx="64"
+            cy="64"
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth="10"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - score / 100)}
+          />
+        </g>
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-mono text-4xl font-semibold tabular-nums">{score}</span>
+        <span className="font-dot text-[44px] leading-none tabular-nums">{score}</span>
         <span className="font-mono text-[10px] text-[#666]">/ 100</span>
       </div>
     </div>

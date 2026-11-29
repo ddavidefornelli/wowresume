@@ -36,7 +36,7 @@ async function FreshRoles() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#666]">Just posted</div>
-          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em]">Fresh roles</h2>
+          <h2 className="font-dot mt-2 text-[28px] leading-none">Fresh roles</h2>
         </div>
         <a href="/jobs" className="shrink-0 text-sm text-[#8a8a8a] hover:text-white">
           {total ? `All ${total.toLocaleString("en")} →` : "All jobs →"}
@@ -67,12 +67,12 @@ async function FreshRoles() {
                   </span>
                 </span>
                 {job.remote && (
-                  <span className="hidden rounded-full bg-[#4ade80]/10 px-2 py-0.5 text-[11px] font-medium text-[#4ade80] sm:inline">
+                  <span className="hidden rounded-full bg-[#e8242c]/10 px-2 py-0.5 text-[11px] font-medium text-[#e8242c] sm:inline">
                     Remote
                   </span>
                 )}
                 <span className="hidden w-12 text-right font-mono text-xs text-[#555] sm:block">{ago(job.posted_at)}</span>
-                <span className="text-[#555] transition group-hover:translate-x-0.5 group-hover:text-[#4ade80]" aria-hidden="true">
+                <span className="text-[#555] transition group-hover:translate-x-0.5 group-hover:text-[#e8242c]" aria-hidden="true">
                   ↗
                 </span>
               </a>

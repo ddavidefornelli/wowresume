@@ -44,7 +44,7 @@ export function AccountMenu({ name, email, avatar }: { name: string; email: stri
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label="Account"
-        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#1c1c1c] text-sm font-semibold text-[#cfcfcf] ring-1 ring-[#262626] transition hover:ring-[#4ade80]/60 md:h-10 md:w-10"
+        className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#1c1c1c] text-sm font-semibold text-[#cfcfcf] ring-1 ring-[#262626] transition hover:ring-[#e8242c]/60 md:h-10 md:w-10"
       >
         {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element

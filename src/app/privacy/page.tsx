@@ -13,20 +13,20 @@ const UPDATED = "November 28, 2026";
 
 export default function PrivacyPage() {
   return (
-    <div className="flex flex-1 flex-col bg-[#0a0a0a] px-4 pb-24 text-[#ededed]">
+    <div className="flex flex-1 flex-col bg-[#000000] px-4 pb-24 text-[#ededed]">
       <header className="mx-auto flex h-16 w-full max-w-2xl items-center">
-        <Link href="/" className="flex items-center gap-2.5 font-bold tracking-[-0.05em]">
+        <Link href="/" className="flex items-center gap-1">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={28} height={28} />
-          wowresume
+          <span className="font-dot text-[22px] lowercase tracking-normal">wowresume</span>
         </Link>
       </header>
 
       <main className="mx-auto w-full max-w-2xl">
-        <h1 className="mt-12 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">Privacy policy</h1>
+        <h1 className="font-dot mt-12 text-[44px] leading-none sm:text-[60px]">Privacy policy</h1>
         <p className="mt-3 text-sm text-[#8a8a8a]">Last updated {UPDATED}</p>
 
-        <div className="mt-10 rounded-2xl border border-[#4ade80]/25 bg-[#4ade80]/[0.04] p-6">
+        <div className="mt-10 rounded-2xl border border-[#e8242c]/25 bg-[#e8242c]/[0.04] p-6">
           <h2 className="font-semibold">The short version</h2>
           <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-[#cfcfcf]">
             <Point>
@@ -256,7 +256,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Point({ children }: { children: ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ade80]" aria-hidden="true" />
+      <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#e8242c]" aria-hidden="true" />
       <span>{children}</span>
     </li>
   );
@@ -264,7 +264,7 @@ function Point({ children }: { children: ReactNode }) {
 
 function Mail() {
   return (
-    <a href={`mailto:${CONTACT}`} className="text-[#ededed] underline underline-offset-4 hover:text-[#4ade80]">
+    <a href={`mailto:${CONTACT}`} className="text-[#ededed] underline underline-offset-4 hover:text-[#e8242c]">
       {CONTACT}
     </a>
   );

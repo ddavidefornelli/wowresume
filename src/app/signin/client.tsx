@@ -42,8 +42,8 @@ export function SignInClient() {
 
   return (
     <>
-      <div className="font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-[#4ade80]">Free account</div>
-      <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[40px]">{copy.title}</h1>
+      <div className="font-mono text-[11px] font-medium uppercase tracking-[0.25em] text-[#e8242c]">Free account</div>
+      <h1 className="font-dot mt-3 text-[36px] leading-[0.95] sm:text-[48px]">{copy.title}</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-[#8a8a8a] sm:text-base">{copy.sub}</p>
       <SignInOptions next={next} source="signin" />
     </>

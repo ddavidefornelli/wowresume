@@ -18,8 +18,8 @@ export default function JobsPage({ searchParams }: { searchParams: Search }) {
   return (
     <div className="flex flex-1 flex-col px-4 pb-24 sm:px-8">
       <main className="mx-auto w-full max-w-3xl">
-        <div className="mt-10 font-mono text-[11px] uppercase tracking-[0.25em] text-[#4ade80] sm:mt-14">Updated daily</div>
-        <h1 className="mt-3 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">Jobs</h1>
+        <div className="mt-10 font-mono text-[11px] uppercase tracking-[0.25em] text-[#e8242c] sm:mt-14">Updated daily</div>
+        <h1 className="font-dot mt-3 text-[48px] leading-none sm:text-[64px]">Jobs</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[#a3a3a3]">
           Open roles from companies&apos; own job boards, updated daily, ranked by how well you fit them. You apply on the original posting.
         </p>

@@ -17,7 +17,7 @@ export async function Account() {
     return (
       <Link
         href="/signin"
-        className="flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-[#ededed] px-3.5 text-[13px] font-semibold text-[#0a0a0a] hover:bg-white md:h-10 md:w-10 md:px-0"
+        className="flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-[#ededed] px-3.5 text-[13px] font-semibold text-[#000000] hover:bg-white md:h-10 md:w-10 md:px-0"
         aria-label="Sign in"
       >
         <span className="md:hidden">Sign in</span>

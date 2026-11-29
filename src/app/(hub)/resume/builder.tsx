@@ -190,10 +190,10 @@ export function Builder() {
   return (
     // ph-no-capture: autocapture and session replay skip the builder, so resume content never reaches analytics.
     <div className="ph-no-capture flex flex-1 flex-col text-[#ededed] print:block">
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-[#161616] bg-[#0a0a0a]/90 px-4 backdrop-blur sm:px-6 print:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-[#161616] bg-[#000000]/90 px-4 backdrop-blur sm:px-6 print:hidden">
         <span className="text-[15px] font-semibold tracking-[-0.03em]">Resume</span>
         <span className="hidden items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#555] sm:flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#e8242c]" aria-hidden="true" />
           Saved on this device
         </span>
         <div className="ml-auto flex items-center gap-2">
@@ -206,7 +206,7 @@ export function Builder() {
           <button
             type="button"
             onClick={printPdf}
-            className="h-9 whitespace-nowrap rounded-full bg-[#4ade80] px-4 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#6ee7a0]"
+            className="h-9 whitespace-nowrap rounded-full bg-[#e8242c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#ff3d44]"
           >
             Save PDF
           </button>
@@ -214,7 +214,7 @@ export function Builder() {
       </header>
 
       {/* On small screens edit and preview are tabs; side by side from lg up. */}
-      <div className="sticky top-14 z-10 flex gap-1 border-b border-[#161616] bg-[#0a0a0a] p-2 lg:hidden print:hidden">
+      <div className="sticky top-14 z-10 flex gap-1 border-b border-[#161616] bg-[#000000] p-2 lg:hidden print:hidden">
         {(["edit", "preview"] as const).map((v) => (
           <button
             key={v}
@@ -230,7 +230,7 @@ export function Builder() {
 
       <div className="mx-auto grid w-full max-w-[1500px] flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] print:block">
         <main className={`${view === "edit" ? "block" : "hidden"} border-[#161616] px-4 pb-24 pt-8 sm:px-6 lg:block lg:border-r print:hidden`}>
-          <h1 className="text-3xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[34px]">Build your resume.</h1>
+          <h1 className="font-dot text-[34px] leading-none sm:text-[40px]">Build your resume.</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-[#8a8a8a]">
             Fill in the boxes and watch it typeset live in Jake&apos;s LaTeX template. Type your GitHub
             username and we write your projects from your code.
@@ -345,7 +345,7 @@ export function Builder() {
               onClick={() => {
                 if (window.confirm("Clear everything and start over? This can't be undone.")) setR(EMPTY_RESUME);
               }}
-              className="text-[#8a8a8a] underline underline-offset-4 hover:text-[#f87171]"
+              className="text-[#8a8a8a] underline underline-offset-4 hover:text-[#ff5a5f]"
             >
               Start over
             </button>
@@ -408,7 +408,7 @@ function FromResume({ upload, onParsed }: { upload: Upload; onParsed: (r: Resume
   return (
     <Card title="Start from your resume" accent>
       {status.state === "done" ? (
-        <p role="status" className="flex gap-2 text-sm text-[#a7f3c4]">
+        <p role="status" className="flex gap-2 text-sm text-[#ffb0b3]">
           <span aria-hidden="true">✓</span>
           {status.text}
         </p>
@@ -422,7 +422,7 @@ function FromResume({ upload, onParsed }: { upload: Upload; onParsed: (r: Resume
               type="button"
               onClick={fill}
               disabled={status.state === "loading"}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#4ade80] px-5 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#6ee7a0] disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#e8242c] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#ff3d44] disabled:opacity-60"
             >
               {status.state === "loading" && <Spinner dark />}
               {status.state === "loading" ? "Reading…" : status.state === "error" ? "Try again" : "Fill from my resume"}
@@ -441,7 +441,7 @@ function FromResume({ upload, onParsed }: { upload: Upload; onParsed: (r: Resume
               </button>
             )}
           </div>
-          <p role="status" className={`mt-3 text-xs ${status.state === "error" ? "text-[#fca5a5]" : "text-[#666]"}`}>
+          <p role="status" className={`mt-3 text-xs ${status.state === "error" ? "text-[#ff9a9d]" : "text-[#666]"}`}>
             {status.text ||
               "To do this we send the text of your resume to an AI model through OpenRouter. We don't store it."}
           </p>
@@ -614,9 +614,9 @@ function Imports({ r, setR, onAnalyzing }: {
           <label htmlFor="gh" className="text-[13px] font-medium text-[#d4d4d4]">GitHub</label>
           <div className="mt-1.5">
             <Prefixed id="gh" prefix="github.com/" value={gh} onChange={onGhChange} placeholder="username"
-              trailing={ghStatus.state === "loading" ? <Spinner /> : ghStatus.state === "done" ? <span className="text-[#4ade80]">✓</span> : null} />
+              trailing={ghStatus.state === "loading" ? <Spinner /> : ghStatus.state === "done" ? <span className="text-white">✓</span> : null} />
           </div>
-          <p role="status" className={`mt-1.5 text-xs ${ghStatus.state === "error" ? "text-[#fca5a5]" : ghStatus.state === "done" ? "text-[#a7f3c4]" : "text-[#666]"}`}>
+          <p role="status" className={`mt-1.5 text-xs ${ghStatus.state === "error" ? "text-[#ff9a9d]" : ghStatus.state === "done" ? "text-[#ffb0b3]" : "text-[#666]"}`}>
             {ghStatus.text || "Just type your username. We add your best repos and the pull requests you got merged into other projects."}
           </p>
           {failed && (
@@ -626,7 +626,7 @@ function Imports({ r, setR, onAnalyzing }: {
                 posthog.capture("resume_github_analysis_retried");
                 void writeFromCode(failed, request.current, "", r.projects.filter((p) => p.source === "github").map((p) => p.name));
               }}
-              className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#4ade80]/40 px-3 text-xs font-medium text-[#4ade80] hover:bg-[#4ade80]/10"
+              className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#e8242c]/40 px-3 text-xs font-medium text-[#e8242c] hover:bg-[#e8242c]/10"
             >
               ↻ Try again
             </button>
@@ -641,8 +641,8 @@ function Imports({ r, setR, onAnalyzing }: {
 
 function Card({ title, children, accent }: { title: string; children: ReactNode; accent?: boolean }) {
   return (
-    <section className={`mt-6 rounded-2xl border p-5 ${accent ? "border-[#4ade80]/25 bg-[#4ade80]/[0.03]" : "border-[#1c1c1c] bg-[#0f0f0f]"}`}>
-      <h2 className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#4ade80]">{title}</h2>
+    <section className={`mt-6 rounded-2xl border p-5 ${accent ? "border-[#e8242c]/25 bg-[#e8242c]/[0.03]" : "border-[#1c1c1c] bg-[#0f0f0f]"}`}>
+      <h2 className="mb-4 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-[#e8242c]">{title}</h2>
       {children}
     </section>
   );
@@ -672,10 +672,10 @@ function ListCard<T extends { id: string; source?: string }>({ title, items, onC
           <div
             key={item.id}
             aria-busy={busy && item.source ? true : undefined}
-            className={`relative overflow-hidden rounded-xl border bg-[#0b0b0b] p-4 transition-colors ${busy && item.source ? "border-[#4ade80]/25" : "border-[#1f1f1f]"}`}
+            className={`relative overflow-hidden rounded-xl border bg-[#0b0b0b] p-4 transition-colors ${busy && item.source ? "border-[#e8242c]/25" : "border-[#1f1f1f]"}`}
           >
             {busy && item.source && (
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 animate-sweep bg-gradient-to-r from-transparent via-[#4ade80]/[0.07] to-transparent" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 animate-sweep bg-gradient-to-r from-transparent via-[#e8242c]/[0.07] to-transparent" />
             )}
             <div className="mb-3 flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#d4d4d4]">
@@ -693,7 +693,7 @@ function ListCard<T extends { id: string; source?: string }>({ title, items, onC
       <button
         type="button"
         onClick={() => onChange([...items, make()])}
-        className={`${items.length ? "mt-4" : ""} flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#2a2a2a] text-sm text-[#a3a3a3] transition-colors hover:border-[#4ade80]/50 hover:text-white`}
+        className={`${items.length ? "mt-4" : ""} flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#2a2a2a] text-sm text-[#a3a3a3] transition-colors hover:border-[#e8242c]/50 hover:text-white`}
       >
         <span aria-hidden="true" className="text-base leading-none">+</span> {addLabel}
       </button>
@@ -706,7 +706,7 @@ function Grid({ children }: { children: ReactNode }) {
 }
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-[#1f1f1f] bg-[#111] px-3.5 text-[15px] outline-none placeholder:text-[#4a4a4a] focus:border-[#4ade80]/60";
+  "h-11 w-full rounded-xl border border-[#1f1f1f] bg-[#111] px-3.5 text-[15px] outline-none placeholder:text-[#4a4a4a] focus:border-[#e8242c]/60";
 
 function Field({ label, value, onChange, wide, placeholder, type = "text", autoComplete }: {
   label: string; value: string; onChange: (v: string) => void; wide?: boolean; placeholder?: string;
@@ -749,7 +749,7 @@ function BulletsField({ value, onChange }: { value: string[]; onChange: (v: stri
         onChange={(e) => onChange(e.target.value.split("\n"))}
         rows={Math.max(3, value.length + 1)}
         placeholder={"Built …, used by …\nCut … from … to …"}
-        className="w-full resize-y rounded-xl border border-[#1f1f1f] bg-[#111] px-3.5 py-2.5 text-[14px] leading-relaxed outline-none placeholder:text-[#4a4a4a] focus:border-[#4ade80]/60"
+        className="w-full resize-y rounded-xl border border-[#1f1f1f] bg-[#111] px-3.5 py-2.5 text-[14px] leading-relaxed outline-none placeholder:text-[#4a4a4a] focus:border-[#e8242c]/60"
       />
     </label>
   );
@@ -760,7 +760,7 @@ function Prefixed({ id, prefix, value, onChange, placeholder, onEnter, onBlur, t
   onEnter?: () => void; onBlur?: () => void; trailing?: ReactNode;
 }) {
   return (
-    <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-[#1f1f1f] bg-[#111] px-3.5 focus-within:border-[#4ade80]/60">
+    <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-[#1f1f1f] bg-[#111] px-3.5 focus-within:border-[#e8242c]/60">
       <span className="hidden font-mono text-[13px] text-[#666] min-[400px]:inline">{prefix}</span>
       <input
         id={id}
@@ -797,11 +797,11 @@ function ReadingCode({ names }: { names: string[] }) {
   const step = Math.min(READING_STEPS.length - 1, Math.floor(tick / 4));
   const repo = names.length ? names[tick % names.length] : "";
   return (
-    <div role="status" className="mb-4 overflow-hidden rounded-xl border border-[#4ade80]/20 bg-[#4ade80]/[0.04]">
+    <div role="status" className="mb-4 overflow-hidden rounded-xl border border-[#e8242c]/20 bg-[#e8242c]/[0.04]">
       <div className="flex items-center gap-3 px-4 py-3">
         <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-[#4ade80]/15 motion-reduce:hidden" />
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#4ade80]/25 border-t-[#4ade80]" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#e8242c]/15 motion-reduce:hidden" />
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#e8242c]/25 border-t-[#e8242c]" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-[#ededed]">
@@ -816,15 +816,15 @@ function ReadingCode({ names }: { names: string[] }) {
           {step + 1}/{READING_STEPS.length}
         </span>
       </div>
-      <div className="relative h-[2px] bg-[#4ade80]/10">
-        <span className="absolute top-0 h-full w-[35%] animate-scan bg-gradient-to-r from-transparent via-[#4ade80] to-transparent" />
+      <div className="relative h-[2px] bg-[#e8242c]/10">
+        <span className="absolute top-0 h-full w-[35%] animate-scan bg-gradient-to-r from-transparent via-[#e8242c] to-transparent" />
       </div>
     </div>
   );
 }
 
 function Spinner({ dark }: { dark?: boolean }) {
-  return <span className={`h-4 w-4 animate-spin rounded-full border-2 ${dark ? "border-[#0a0a0a]/20 border-t-[#0a0a0a]" : "border-[#333] border-t-[#4ade80]"}`} />;
+  return <span className={`h-4 w-4 animate-spin rounded-full border-2 ${dark ? "border-[#000000]/20 border-t-[#000000]" : "border-[#333] border-t-[#e8242c]"}`} />;
 }
 
 function IconButton({ label, onClick, d, disabled, danger }: { label: string; onClick: () => void; d: string; disabled?: boolean; danger?: boolean }) {
@@ -835,7 +835,7 @@ function IconButton({ label, onClick, d, disabled, danger }: { label: string; on
       title={label}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[#666] transition-colors hover:bg-[#1a1a1a] disabled:pointer-events-none disabled:opacity-25 ${danger ? "hover:text-[#f87171]" : "hover:text-white"}`}
+      className={`flex h-7 w-7 items-center justify-center rounded-lg text-[#666] transition-colors hover:bg-[#1a1a1a] disabled:pointer-events-none disabled:opacity-25 ${danger ? "hover:text-[#ff5a5f]" : "hover:text-white"}`}
     >
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={d} />

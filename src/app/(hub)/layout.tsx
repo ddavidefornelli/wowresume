@@ -8,7 +8,7 @@ import { HubNav } from "./hub-nav";
  */
 export default function HubLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-svh flex-1 flex-col bg-[#0a0a0a] text-[#ededed] print:block print:min-h-0 print:bg-white">
+    <div className="flex min-h-svh flex-1 flex-col bg-[#000000] text-[#ededed] print:block print:min-h-0 print:bg-white">
       <HubNav
         account={
           <Suspense fallback={<AccountFallback />}>

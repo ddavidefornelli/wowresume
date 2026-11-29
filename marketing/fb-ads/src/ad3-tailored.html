@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  h1 { font-size: 104px; margin-top: 50px; }
+  .stack { position: relative; margin-top: 44px; height: 560px; }
+  .job {
+    position: absolute; left: 0; top: 0; width: 430px; padding: 32px; border-radius: 26px;
+    background: #121212; border: 2px solid #232323; font-size: 26px;
+  }
+  .job .co { display: flex; align-items: center; gap: 16px; }
+  .job .logo { width: 56px; height: 56px; border-radius: 14px; background: #2563eb; display: grid; place-items: center; font-weight: 800; font-size: 30px; }
+  .job .t { font-weight: 650; font-size: 32px; letter-spacing: -0.03em; }
+  .job .m { color: var(--muted); font-size: 24px; margin-top: 2px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .tag { padding: 8px 18px; border-radius: 999px; background: #1c1c1c; color: #d4d4d4; font-size: 23px; }
+  .tag.hit { background: rgba(74,222,128,.14); color: var(--green); }
+  .apply { margin-top: 28px; height: 64px; border-radius: 999px; background: var(--green); color: #0a0a0a; display: grid; place-items: center; font-weight: 650; font-size: 26px; }
+  .paper { position: absolute; right: 0; top: 30px; width: 490px; padding: 30px 34px; font-size: 18.5px; transform: rotate(2.5deg); }
+  .paper .name { font-size: 32px; }
+  .badge {
+    position: absolute; right: 30px; top: -6px; z-index: 2; transform: rotate(2.5deg);
+    background: var(--green); color: #0a0a0a; font-weight: 700; font-size: 24px; padding: 10px 20px; border-radius: 999px;
+  }
+  .sub { font-size: 30px; position: absolute; left: 72px; bottom: 72px; width: 400px; }
+</style></head><body>
+<div class="frame">
+  <div class="brand"><img src="logo.svg" alt="">wowresume</div>
+  <h1>One job.<br><span class="g">One resume made for it.</span></h1>
+  <div class="stack">
+    <div class="job">
+      <div class="co"><div class="logo">N</div><div><div class="t">Backend Engineer</div><div class="m">Northwind · Remote, EU</div></div></div>
+      <div class="tags"><span class="tag hit">Go</span><span class="tag hit">PostgreSQL</span><span class="tag hit">Kafka</span><span class="tag">gRPC</span><span class="tag hit">AWS</span></div>
+      <div class="apply">Apply with this resume</div>
+    </div>
+    <div class="badge">Tailored to Northwind</div>
+    <div class="paper">
+      <div class="name">Jane Doe</div>
+      <div class="contact">jane@doe.dev | github.com/janedev</div>
+      <div class="sec">Experience</div>
+      <div class="row"><span><b>Software Engineer</b>, Acme Pay</span><span>2022 – now</span></div>
+      <ul><li>Rewrote the payments API in <mark>Go</mark>, serving <mark>3M requests/day</mark></li>
+          <li>Moved event pipeline to <mark>Kafka</mark>, cutting lag from 8 min to 20 s</li>
+          <li>Tuned <mark>PostgreSQL</mark> queries, saving $4k/month on <mark>AWS</mark></li></ul>
+      <div class="sec">Skills</div>
+      <ul><li><mark>Go</mark>, <mark>PostgreSQL</mark>, <mark>Kafka</mark>, <mark>AWS</mark>, Docker, Python</li></ul>
+    </div>
+  </div>
+</div>
+<p class="sub">We rewrite your resume for every job you apply to. <span style="color:var(--fg)">Same you, the right story.</span></p>
+<canvas class="px" data-t="1.5" data-a=".55" style="z-index:-1"></canvas>
+<script src="pixels.js"></script></body></html>
