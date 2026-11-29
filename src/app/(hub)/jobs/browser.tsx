@@ -2,6 +2,7 @@
 
 import posthog from "posthog-js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { DotArrow } from "@/components/dot-arrow";
 import { learnLink } from "@/lib/jobs/learn";
 import { buildProfile, hasSignal, type Match, type Profile } from "@/lib/jobs/match";
 import { DEFAULT_FILTERS, PAGE_SIZE, filtersQuery, type JobFilters, type JobsResult, type ListedJob } from "@/lib/jobs/filters";
@@ -464,7 +465,7 @@ function Breakdown({ job }: { job: ListedJob }) {
                     onClick={() => posthog.capture("job_learn_clicked", { skill: s })}
                     className="truncate text-xs text-[#e8242c] hover:underline"
                   >
-                    {l.label} ↗
+                    {l.label} <DotArrow size={10} />
                   </a>
                 </li>
               );
@@ -527,7 +528,7 @@ export function JobCard({ job, applyHref }: { job: ListedJob; applyHref: string 
         <div className="flex shrink-0 items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-3">
           {job.match && <ScoreRing score={job.match.score} />}
           <a {...linkProps} onClick={onApply} className="rounded-full bg-[#ededed] px-4 py-2 text-sm font-medium text-[#000000] hover:bg-white">
-            {external ? "Apply ↗" : "Apply"}
+            {external ? <>Apply <DotArrow size={11} /></> : "Apply"}
           </a>
         </div>
       </div>

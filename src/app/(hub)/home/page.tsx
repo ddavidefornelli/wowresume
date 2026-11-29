@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { searchJobs } from "@/lib/jobs/queries";
+import { DotArrow } from "@/components/dot-arrow";
 import { DashboardClient } from "./client";
 
 export const metadata: Metadata = {
@@ -73,7 +74,7 @@ async function FreshRoles() {
                 )}
                 <span className="hidden w-12 text-right font-mono text-xs text-[#555] sm:block">{ago(job.posted_at)}</span>
                 <span className="text-[#555] transition group-hover:translate-x-0.5 group-hover:text-[#e8242c]" aria-hidden="true">
-                  ↗
+                  <DotArrow size={16} />
                 </span>
               </a>
             </li>
