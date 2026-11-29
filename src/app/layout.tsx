@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Doto, Geist, Space_Mono } from "next/font/google";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { PostHogIdentify } from "./posthog-identify";
@@ -39,7 +40,25 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Analytics />
         <PostHogIdentify />
         <GoogleOneTap />
+        <GoogleAdsTag />
       </body>
     </html>
+  );
+}
+
+// Google Ads tag, so ad clicks and conversions can be tracked.
+const GOOGLE_ADS_ID = "AW-18521012446";
+
+function GoogleAdsTag() {
+  return (
+    <>
+      <Script src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`} strategy="afterInteractive" />
+      <Script id="google-ads" strategy="afterInteractive">
+        {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GOOGLE_ADS_ID}');`}
+      </Script>
+    </>
   );
 }
