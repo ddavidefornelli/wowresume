@@ -7,13 +7,39 @@ import { importGithub } from "@/lib/resume/github";
 import type { GithubAnalysis } from "@/lib/resume/github-evidence";
 import {
   EMPTY_RESUME, SKILL_LABELS, bucketSkills, emptyEducation, emptyExperience, emptyProject, handleFrom,
-  mergeList, normalizeResume, resumeFromOnboarding,
+  mergeList, mergeParsed, normalizeResume, resumeFromOnboarding,
   type Resume, type Skills,
 } from "@/lib/resume/model";
 import { ResumePreview } from "./preview";
 
 const STORAGE_KEY = "wowresume:resume";
 const ONBOARDING_KEY = "wowresume:onboarding";
+/** Which onboarding upload was already filled in or turned down, so the offer doesn't come back. */
+const IMPORT_KEY = "wowresume:resume-import";
+
+type Upload = { text: string; filename: string; key: string };
+
+/** The resume they uploaded during onboarding, unless they've already used or declined it. */
+function loadUpload(): Upload | null {
+  try {
+    const a = JSON.parse(localStorage.getItem(ONBOARDING_KEY) ?? "null")?.answers;
+    const text = typeof a?.resumeText === "string" ? a.resumeText : "";
+    if (!text.trim()) return null;
+    const filename = typeof a?.resumeFilename === "string" && a.resumeFilename ? a.resumeFilename : "your resume";
+    const key = `${filename}:${text.length}`;
+    return localStorage.getItem(IMPORT_KEY) === key ? null : { text, filename, key };
+  } catch {
+    return null;
+  }
+}
+
+function markUpload(key: string) {
+  try {
+    localStorage.setItem(IMPORT_KEY, key);
+  } catch {
+    // Storage blocked: the offer just shows again next time.
+  }
+}
 
 function load(): Resume {
   try {
@@ -23,6 +49,35 @@ function load(): Resume {
     return resumeFromOnboarding(onboarding?.answers ?? null);
   } catch {
     return EMPTY_RESUME;
+  }
+}
+
+/** Set once this browser's resume first had real content, so `resume_created` fires only once. */
+const CREATED_KEY = "wowresume:resume-created";
+/** Set once per tab session, so `resume_edited` counts sessions they worked in, not keystrokes. */
+const EDITED_KEY = "wowresume:resume-edited";
+
+/** A name plus at least one filled-in section: the point where it counts as a CV they made. */
+const hasContent = (r: Resume) =>
+  Boolean(r.header.name.trim()) &&
+  (r.experience.length > 0 || r.projects.length > 0 || r.education.length > 0 || skillItems(r.skills).length > 0);
+
+/** Section counts only. Never send resume text to analytics. */
+const shape = (r: Resume) => ({
+  experience: r.experience.length,
+  projects: r.projects.length,
+  education: r.education.length,
+  skills: skillItems(r.skills).length,
+});
+
+/** Sets a storage flag and says whether it was newly set. Storage blocked → false, so nothing double-counts. */
+function firstTime(store: () => Storage, key: string) {
+  try {
+    if (store().getItem(key)) return false;
+    store().setItem(key, new Date().toISOString());
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -80,11 +135,25 @@ export function Builder() {
   const [view, setView] = useState<"edit" | "preview">("edit");
   // While the GitHub analysis runs: the repo names being read, for the Projects overlay.
   const [analyzing, setAnalyzing] = useState<string[] | null>(null);
+  const [upload] = useState(loadUpload);
+  // Bumped when their resume brings a GitHub username, so the GitHub card picks it up and imports.
+  const [ghSeed, setGhSeed] = useState(0);
 
   useEffect(() => save(r), [r]);
   useEffect(() => {
     posthog.capture("resume_builder_opened");
   }, []);
+
+  // The resume as it was restored, so loading it isn't counted as an edit.
+  const restored = useRef(r);
+  useEffect(() => {
+    if (hasContent(r) && firstTime(() => localStorage, CREATED_KEY)) {
+      posthog.capture("resume_created", shape(r));
+    }
+    if (r !== restored.current && firstTime(() => sessionStorage, EDITED_KEY)) {
+      posthog.capture("resume_edited", shape(r));
+    }
+  }, [r]);
 
   const setHeader = (k: keyof Resume["header"], v: string) => setR((p) => ({ ...p, header: { ...p.header, [k]: v } }));
 
@@ -140,7 +209,18 @@ export function Builder() {
             username and we write your projects from your code.
           </p>
 
-          <Imports r={r} setR={setR} onAnalyzing={setAnalyzing} />
+          {upload && (
+            <FromResume
+              upload={upload}
+              onParsed={(parsed) => {
+                const addsGithub = !r.header.github && Boolean(parsed.header.github);
+                setR((p) => mergeParsed(p, parsed));
+                if (addsGithub) setGhSeed((n) => n + 1);
+              }}
+            />
+          )}
+
+          <Imports key={ghSeed} r={r} setR={setR} onAnalyzing={setAnalyzing} />
 
           <Card title="You">
             <Grid>
@@ -257,6 +337,91 @@ export function Builder() {
 }
 
 /* ---------- imports ---------- */
+
+/** Has the resume they uploaded during onboarding read into the boxes, once they say so. */
+function FromResume({ upload, onParsed }: { upload: Upload; onParsed: (r: Resume) => void }) {
+  const [status, setStatus] = useState<{ state: "idle" | "loading" | "done" | "error" | "hidden"; text: string }>({ state: "idle", text: "" });
+
+  const fill = async () => {
+    setStatus({ state: "loading", text: `Reading ${upload.filename}… about 20 seconds.` });
+    posthog.capture("resume_import_started", { source: "resume" });
+    try {
+      const res = await fetch("/api/resume/parse", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: upload.text }),
+      });
+      const body = (await res.json().catch(() => null)) as (Resume & { error?: string }) | null;
+      if (!res.ok || !body || body.error) throw new Error(body?.error || "We couldn't read your resume right now.");
+      const parsed = normalizeResume(body);
+      if (!parsed) throw new Error("We couldn't read your resume right now.");
+      onParsed(parsed);
+      markUpload(upload.key);
+      const n = parsed.experience.length + parsed.education.length + parsed.projects.length;
+      posthog.capture("resume_imported", {
+        source: "resume",
+        experience: parsed.experience.length,
+        education: parsed.education.length,
+        projects: parsed.projects.length,
+      });
+      setStatus({
+        state: "done",
+        text: n
+          ? `Filled in ${n} entr${n === 1 ? "y" : "ies"} from ${upload.filename}. Check each section below and tweak anything we got wrong.`
+          : `We couldn't find sections in ${upload.filename}. Fill in the boxes below instead.`,
+      });
+    } catch (e) {
+      setStatus({ state: "error", text: e instanceof Error ? e.message : "We couldn't read your resume right now." });
+    }
+  };
+
+  if (status.state === "hidden") return null;
+
+  return (
+    <Card title="Start from your resume" accent>
+      {status.state === "done" ? (
+        <p role="status" className="flex gap-2 text-sm text-[#a7f3c4]">
+          <span aria-hidden="true">✓</span>
+          {status.text}
+        </p>
+      ) : (
+        <>
+          <p className="text-[15px] text-[#d4d4d4]">
+            You uploaded <span className="font-medium text-white">{upload.filename}</span>. We can sort it into these boxes for you.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={fill}
+              disabled={status.state === "loading"}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#4ade80] px-5 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#6ee7a0] disabled:opacity-60"
+            >
+              {status.state === "loading" && <Spinner dark />}
+              {status.state === "loading" ? "Reading…" : status.state === "error" ? "Try again" : "Fill from my resume"}
+            </button>
+            {status.state !== "loading" && (
+              <button
+                type="button"
+                onClick={() => {
+                  markUpload(upload.key);
+                  posthog.capture("resume_import_declined", { source: "resume" });
+                  setStatus({ state: "hidden", text: "" });
+                }}
+                className="text-sm text-[#8a8a8a] underline underline-offset-4 hover:text-white"
+              >
+                Not now
+              </button>
+            )}
+          </div>
+          <p role="status" className={`mt-3 text-xs ${status.state === "error" ? "text-[#fca5a5]" : "text-[#666]"}`}>
+            {status.text ||
+              "To do this we send the text of your resume to an AI model through OpenRouter. We don't store it."}
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
 
 function Imports({ r, setR, onAnalyzing }: {
   r: Resume;

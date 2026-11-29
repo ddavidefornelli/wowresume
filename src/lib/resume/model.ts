@@ -189,3 +189,44 @@ export function normalizeResume(raw: unknown): Resume | null {
     skills: { ...EMPTY_RESUME.skills, ...r.skills },
   };
 }
+
+const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * Folds a resume read from their uploaded file into the one in the builder. Fills blank header
+ * fields (and replaces a bare first name from onboarding with the full name), adds entries that
+ * aren't there yet, and never overwrites something they typed.
+ */
+export function mergeParsed(have: Resume, parsed: Resume): Resume {
+  const header = { ...have.header };
+  for (const k of Object.keys(header) as (keyof Header)[]) {
+    if (!header[k].trim() && parsed.header[k]) header[k] = parsed.header[k];
+  }
+  const p = parsed.header.name;
+  if (p.includes(" ") && !have.header.name.trim().includes(" ") && (!have.header.name.trim() || sameText(p.split(" ")[0], have.header.name))) {
+    header.name = p;
+  }
+
+  const education = [
+    ...have.education,
+    ...parsed.education.filter((e) => !have.education.some((x) => sameText(x.school, e.school) && sameText(x.degree, e.degree))),
+  ];
+  // Their jobs from the resume go first; a GitHub "Open Source Contributor" entry follows them.
+  const experience = [
+    ...parsed.experience.filter((e) => !have.experience.some((x) => sameText(x.company, e.company) && sameText(x.title, e.title))),
+    ...have.experience,
+  ];
+  const newProjects = parsed.projects.filter((x) => !have.projects.some((y) => sameText(x.name, y.name)));
+  const projects = [
+    ...have.projects.filter((x) => x.source !== "github"),
+    ...newProjects,
+    ...have.projects.filter((x) => x.source === "github"),
+  ];
+  const skills: Skills = {
+    languages: mergeList(have.skills.languages, parsed.skills.languages.split(", ")),
+    frameworks: mergeList(have.skills.frameworks, parsed.skills.frameworks.split(", ")),
+    tools: mergeList(have.skills.tools, parsed.skills.tools.split(", ")),
+    libraries: mergeList(have.skills.libraries, parsed.skills.libraries.split(", ")),
+  };
+  return { header, education, experience, projects, skills };
+}
