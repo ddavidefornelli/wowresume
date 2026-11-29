@@ -7,11 +7,14 @@ export default function Home() {
     <div className="relative flex flex-1 flex-col items-center overflow-hidden bg-[#0a0a0a] px-4 pb-20 text-[#ededed]">
       <PixelBackground />
       <div className="relative flex w-full flex-col items-center">
-        <header className="absolute inset-x-0 top-0 mx-auto flex h-16 w-full max-w-5xl items-center">
+        <header className="absolute inset-x-0 top-0 mx-auto flex h-16 w-full max-w-5xl items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-[-0.05em]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="" width={28} height={28} />
             wowresume
+          </Link>
+          <Link href="/jobs" className="text-[15px] text-[#a3a3a3] hover:text-[#ededed]">
+            Jobs
           </Link>
         </header>
 

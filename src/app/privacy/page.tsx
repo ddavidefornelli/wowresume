@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Privacy policy — wowresume",
   description:
-    "What wowresume collects, what it never stores, and the choices you have. Your resume and your answers never leave your device.",
+    "What wowresume collects, what it never stores, and the choices you have. We never store your resume or your answers.",
 };
 
 const CONTACT = "privacy@wowresume.app";
@@ -29,7 +29,10 @@ export default function PrivacyPage() {
         <div className="mt-10 rounded-2xl border border-[#4ade80]/25 bg-[#4ade80]/[0.04] p-6">
           <h2 className="font-semibold">The short version</h2>
           <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-[#cfcfcf]">
-            <Point>Your resume is read inside your browser. It is never uploaded to our servers.</Point>
+            <Point>
+              Your resume is read inside your browser. It leaves your device only if you press &ldquo;Fill
+              from my resume&rdquo;, and even then we do not store it.
+            </Point>
             <Point>
               Your onboarding answers, your plan, and any resume you build stay on your device. We do not
               store them.
@@ -54,8 +57,9 @@ export default function PrivacyPage() {
           <ul>
             <li>
               <strong>Your resume.</strong> When you upload a PDF or DOCX, or paste your resume, the text is
-              extracted and analyzed entirely in your browser. The file and its contents are not sent to
-              our servers or to any third party.
+              extracted and analyzed entirely in your browser. The file itself is never sent anywhere. Its
+              text leaves your device only if you ask the resume builder to fill in your details from it
+              (see &ldquo;Service providers&rdquo; below).
             </li>
             <li>
               <strong>Your onboarding answers and your plan.</strong> Your name, goals, experience, skills,
@@ -98,7 +102,8 @@ export default function PrivacyPage() {
             the site that referred you, and an approximate location derived from your IP address. It stores
             a random identifier in a cookie and in your browser&apos;s local storage to recognize repeat
             visits. The onboarding flow and your resume content are excluded from this tracking, and the
-            text you type into forms is never recorded.
+            text you type into forms is never recorded. If you sign in, we link these events to your
+            account&apos;s internal ID (not your email address) so we can recognize you across devices.
           </p>
           <p>
             We also use Vercel Web Analytics, which counts page views in aggregate without cookies and
@@ -163,10 +168,27 @@ export default function PrivacyPage() {
             sent, never your resume or other details, and we don&apos;t store it.
           </p>
           <p>
+            If you press &ldquo;Fill from my resume&rdquo; in the resume builder, the text of the resume you
+            uploaded is sent through our server to an AI model through <strong>OpenRouter</strong>, which
+            sorts it into the builder&apos;s sections and sends the result back to your browser. This
+            happens only when you press the button. We don&apos;t store the text or the result, and we
+            don&apos;t log them.
+          </p>
+          <p>
             Some of these providers may process data outside your country, including in the United States.
             Where required, these transfers are protected by appropriate safeguards such as the European
             Commission&apos;s Standard Contractual Clauses. We may also disclose information if required by
             law.
+          </p>
+        </Section>
+
+        <Section title="Job listings">
+          <p>
+            The jobs page shows postings that companies publish on their public job boards (Greenhouse,
+            Lever and Ashby), and postings from Remotive and Adzuna under their terms. We store each
+            posting&apos;s title, company, location, a short excerpt and its link, and we remove email
+            addresses and phone numbers from the excerpt. Browsing jobs requires no account, and we do not
+            record which jobs you open. To have a listing removed, write to <Mail />.
           </p>
         </Section>
 
@@ -190,8 +212,8 @@ export default function PrivacyPage() {
         <Section title="Security">
           <p>
             We protect your information with encryption in transit, restricted access controls, and
-            database rules that limit each record to the people who need it. Because your resume and your
-            answers never leave your device, they cannot be exposed by a breach of our systems.
+            database rules that limit each record to the people who need it. Because we never store your
+            resume or your answers, they cannot be exposed by a breach of our systems.
           </p>
         </Section>
 
