@@ -103,8 +103,10 @@ async function loadPool(): Promise<PoolJob[]> {
       ...r,
       insight,
       tags: r.tags ?? [],
-      role: roleOf(r.title, r.department),
-      level: levelOf(r.title, r.employment_type),
+      // What the model read from the posting wins over what the title alone suggests, so the
+      // filters, their counts and the card all agree on a job's role and level.
+      role: insight?.role ?? roleOf(r.title, r.department),
+      level: insight?.level ?? levelOf(r.title, r.employment_type),
       mode,
       regions: regionsOf(r.location, mode === "remote"),
       haystack: [r.title, r.company_name, r.location, r.department, ...(r.tags ?? []), ...(insight?.required_skills ?? [])]
@@ -205,17 +207,15 @@ export async function browseJobs(f: JobFilters, profile: Profile | null = null, 
     const { regions, haystack, insight, ...row } = j;
     void regions;
     void haystack;
+    void insight; // the pool's copy is for ranking; the card gets the summary from details
     const d = details.get(j.id);
     if (!d) return [];
-    // What the model read wins over what the title alone suggested.
     return {
       ...row,
       source: d.source,
       apply_url: d.apply_url,
-      role: insight?.role ?? row.role,
-      level: insight?.level ?? row.level,
-      snippet: d?.snippet ?? null,
-      insight: d?.insight ?? null,
+      snippet: d.snippet ?? null,
+      insight: d.insight ?? null,
     };
   });
 

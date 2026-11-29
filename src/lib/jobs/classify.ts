@@ -49,6 +49,8 @@ const ROLE_RULES: [Role, RegExp][] = [
   ["mobile", /\b(ios|android|mobile|react native|flutter)\b/i],
   ["devops", /\b(devops|sre|site reliability|platform|infrastructure|infra|cloud|reliability|production engineer|build|release|networking|systems engineer|kernel|database engineer|storage)\b/i],
   ["fullstack", /\bfull[- ]?stack\b/i],
+  // "Mechanical Design Engineer" is hardware, not a frontend "design engineer".
+  ["embedded", /\b(mechanical|physical|power|electrical|electronics?|chip|pcb|battery|thermal|structural|rf|analog|circuit|layout) design\b/i],
   ["frontend", /\b(front[- ]?end|ui engineer|web engineer|design engineer|web developer)\b/i],
   ["embedded", /\b(embedded|firmware|hardware|fpga|asic|silicon|electrical|robotics)\b/i],
   ["qa", /\b(qa|quality (assurance|engineer)|test(ing)? engineer|sdet|automation engineer)\b/i],

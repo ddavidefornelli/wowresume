@@ -260,8 +260,12 @@ export function JobsBrowser({
 
 // ── Filters ──────────────────────────────────────────────────────────────────
 
-const selectCls =
-  "h-10 min-w-0 rounded-full border border-[#262626] bg-[#111] pl-4 pr-8 text-sm text-[#cfcfcf] outline-none hover:border-[#3a3a3a] focus:border-[#e8242c]/60 data-[on=true]:border-[#e8242c]/50 data-[on=true]:text-[#ededed]";
+// Every control fills an equal grid cell, so a long selected option doesn't widen its box and
+// push the row out of line. A red border means a filter is on; keyboard focus gets a ring instead.
+const controlCls =
+  "h-10 w-full min-w-0 rounded-full border border-[#262626] bg-[#111] text-sm text-[#cfcfcf] outline-none hover:border-[#3a3a3a] focus-visible:ring-2 focus-visible:ring-[#e8242c]/40 data-[on=true]:border-[#e8242c]/50 data-[on=true]:text-[#ededed]";
+const selectCls = `${controlCls} truncate pl-4 pr-8`;
+const checkCls = `${controlCls} flex cursor-pointer items-center gap-2 px-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#e8242c]/40`;
 
 function Filters({
   filters, facets, set, personalized,
@@ -322,13 +326,13 @@ function Filters({
         )}
       </form>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {personalized && (
           <select
             aria-label="Sort"
             value={filters.sort}
             onChange={(e) => set({ sort: e.target.value as JobFilters["sort"] })}
-            className={`${selectCls} sm:hidden`}
+            className={`${selectCls} col-span-2 sm:hidden`}
           >
             <option value="match">Best fit</option>
             <option value="new">Newest</option>
@@ -351,18 +355,12 @@ function Filters({
           ],
           (v) => set({ posted: (Number(v) || 0) as JobFilters["posted"] }),
         )}
-        <label
-          data-on={filters.salary}
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#262626] bg-[#111] px-4 text-sm text-[#cfcfcf] hover:border-[#3a3a3a] data-[on=true]:border-[#e8242c]/50"
-        >
-          <input type="checkbox" checked={filters.salary} onChange={(e) => set({ salary: e.target.checked })} className="h-4 w-4 accent-[#e8242c]" />
+        <label data-on={filters.salary} className={checkCls}>
+          <input type="checkbox" checked={filters.salary} onChange={(e) => set({ salary: e.target.checked })} className="h-4 w-4 shrink-0 accent-[#e8242c] focus-visible:outline-none" />
           Shows pay
         </label>
-        <label
-          data-on={filters.visa}
-          className="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[#262626] bg-[#111] px-4 text-sm text-[#cfcfcf] hover:border-[#3a3a3a] data-[on=true]:border-[#e8242c]/50"
-        >
-          <input type="checkbox" checked={filters.visa} onChange={(e) => set({ visa: e.target.checked })} className="h-4 w-4 accent-[#e8242c]" />
+        <label data-on={filters.visa} className={checkCls}>
+          <input type="checkbox" checked={filters.visa} onChange={(e) => set({ visa: e.target.checked })} className="h-4 w-4 shrink-0 accent-[#e8242c] focus-visible:outline-none" />
           Sponsors visas
         </label>
       </div>
