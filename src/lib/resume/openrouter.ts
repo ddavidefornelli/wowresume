@@ -16,13 +16,14 @@ export async function complete<T>(
   system: string,
   user: string,
   maxTokens = 6000,
+  model = process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
 ): Promise<T> {
   const res = await fetch(OPENROUTER, {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(100_000),
     body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
+      model,
       max_tokens: maxTokens,
       messages: [
         { role: "system", content: system },

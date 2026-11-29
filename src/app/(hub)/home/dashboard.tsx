@@ -68,15 +68,15 @@ export function Dashboard() {
 
   const role = answers ? labelOf(ROLES, answers.role) : "";
   const chips = [
-    role && { label: role, href: `/jobs?q=${encodeURIComponent(role)}` },
-    answers?.workModes.includes("remote") && { label: "Remote", href: "/jobs?remote=1" },
+    role && { label: role, href: `/jobs?role=${encodeURIComponent(answers!.role)}` },
+    answers?.workModes.includes("remote") && { label: "Remote", href: "/jobs?mode=remote" },
     ...(answers?.stack.slice(0, 3) ?? []).map((s) => ({ label: s, href: `/jobs?q=${encodeURIComponent(s)}` })),
   ].filter(Boolean) as { label: string; href: string }[];
   const quick = chips.length ? chips : [
-    { label: "Remote", href: "/jobs?remote=1" },
-    { label: "Frontend", href: "/jobs?q=Frontend" },
-    { label: "Backend", href: "/jobs?q=Backend" },
-    { label: "Machine learning", href: "/jobs?q=Machine%20learning" },
+    { label: "Remote", href: "/jobs?mode=remote" },
+    { label: "Frontend", href: "/jobs?role=frontend" },
+    { label: "Backend", href: "/jobs?role=backend" },
+    { label: "Machine learning", href: "/jobs?role=ml" },
   ];
 
   return (

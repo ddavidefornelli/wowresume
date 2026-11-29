@@ -19,13 +19,11 @@ async function save(db: SupabaseClient, source: Source, jobs: FetchedJob[], comp
   // The same posting can appear twice in one feed; a duplicate would make the upsert fail.
   const unique = [...new Map(jobs.filter((j) => j.apply_url && j.external_id).map((j) => [j.external_id, j])).values()];
   for (let i = 0; i < unique.length; i += 500) {
-    const rows = unique.slice(i, i + 500).map((j) => ({
-      ...j,
-      source,
-      company_id: companyId,
-      last_seen_at: now,
-      closed_at: null,
-    }));
+    // The full description is only for the insights model; we store just the snippet.
+    const rows = unique.slice(i, i + 500).map(({ description, ...j }) => {
+      void description;
+      return { ...j, source, company_id: companyId, last_seen_at: now, closed_at: null };
+    });
     const { error } = await db.from("jobs").upsert(rows, { onConflict: "source,external_id" });
     if (error) throw new Error(`saving jobs: ${error.message}`);
   }

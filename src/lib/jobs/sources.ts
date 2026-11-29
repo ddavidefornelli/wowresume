@@ -1,4 +1,5 @@
-import { clean, looksRemote, toDate, toSnippet } from "./text";
+import { describeTags } from "./classify";
+import { clean, looksRemote, toDate, toPlainText, toSnippet } from "./text";
 
 /**
  * Adapters for the public job sources we're allowed to use. Each returns jobs in one shape.
@@ -26,6 +27,8 @@ export type FetchedJob = {
   snippet: string | null;
   apply_url: string;
   posted_at: string | null;
+  /** The full description as plain text, for the insights model. Never saved. */
+  description?: string;
 };
 
 const UA = "wowresume-jobs/1.0 (+https://www.wowresume.app)";
@@ -71,9 +74,10 @@ async function greenhouse(slug: string, company: string): Promise<FetchedJob[]> 
       employment_type: null,
       department: clean(j.departments?.[0]?.name),
       salary: null,
-      tags: [],
+      tags: describeTags(toPlainText(j.content)),
       snippet: toSnippet(j.content),
       apply_url: j.absolute_url,
+      description: toPlainText(j.content),
       posted_at: toDate(j.first_published ?? j.updated_at),
     };
   });
@@ -113,9 +117,10 @@ async function lever(slug: string, company: string): Promise<FetchedJob[]> {
       employment_type: clean(j.categories?.commitment, 60),
       department: clean(j.categories?.department ?? j.categories?.team),
       salary: leverSalary(j.salaryRange),
-      tags: [],
+      tags: describeTags(j.descriptionPlain ?? ""),
       snippet: toSnippet(j.descriptionPlain),
       apply_url: j.hostedUrl,
+      description: j.descriptionPlain ?? "",
       posted_at: toDate(j.createdAt),
     };
   });
@@ -162,9 +167,10 @@ async function ashby(slug: string, company: string): Promise<FetchedJob[]> {
       employment_type: j.employmentType ? (ASHBY_TYPES[j.employmentType] ?? j.employmentType) : null,
       department: clean(j.department),
       salary: clean(j.compensation?.compensationTierSummary, 120),
-      tags: [],
+      tags: describeTags(j.descriptionPlain ?? ""),
       snippet: toSnippet(j.descriptionPlain),
       apply_url: j.jobUrl,
+      description: j.descriptionPlain ?? "",
       posted_at: toDate(j.publishedAt),
     }));
 }
@@ -211,10 +217,11 @@ export async function fetchRemotive(): Promise<FetchedJob[]> {
     employment_type: j.job_type ? (JOB_TYPES[j.job_type] ?? clean(j.job_type, 60)) : null,
     department: clean(j.category),
     salary: clean(j.salary, 120),
-    tags: (j.tags ?? []).slice(0, 8).map((t) => String(t).slice(0, 40)),
+    tags: describeTags(toPlainText(j.description), (j.tags ?? []).slice(0, 8).map((t) => String(t).slice(0, 40))),
     snippet: toSnippet(j.description),
     // Remotive's terms: link to their page, not the employer's.
     apply_url: j.url,
+    description: toPlainText(j.description),
     posted_at: toDate(j.publication_date ? `${j.publication_date}Z` : null),
   }));
 }
@@ -279,7 +286,7 @@ export async function fetchAdzuna(): Promise<FetchedJob[]> {
           employment_type: j.contract_time ? (JOB_TYPES[j.contract_time] ?? null) : null,
           department: clean(j.category?.label),
           salary,
-          tags: [],
+          tags: describeTags(j.description ?? ""),
           snippet: toSnippet(j.description),
           // Adzuna's terms: send users through their redirect link.
           apply_url: j.redirect_url,

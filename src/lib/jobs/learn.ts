@@ -1,0 +1,85 @@
+/**
+ * Where to learn a skill a job asks for: a free, well-regarded starting point for the ones we
+ * know, and a search for the rest. Pure, used by the jobs list in the browser.
+ */
+
+export type LearnLink = { label: string; url: string };
+
+const L = (label: string, url: string): LearnLink => ({ label, url });
+
+const LINKS: Record<string, LearnLink> = {
+  typescript: L("TypeScript Handbook", "https://www.typescriptlang.org/docs/handbook/intro.html"),
+  javascript: L("javascript.info", "https://javascript.info/"),
+  python: L("Python tutorial", "https://docs.python.org/3/tutorial/"),
+  java: L("dev.java Learn", "https://dev.java/learn/"),
+  go: L("A Tour of Go", "https://go.dev/tour/"),
+  rust: L("The Rust Book", "https://doc.rust-lang.org/book/"),
+  "c++": L("learncpp.com", "https://www.learncpp.com/"),
+  "c#": L("Learn C# (Microsoft)", "https://learn.microsoft.com/dotnet/csharp/"),
+  c: L("C roadmap", "https://roadmap.sh/c"),
+  ruby: L("Ruby in 20 minutes", "https://www.ruby-lang.org/en/documentation/quickstart/"),
+  rails: L("Rails Guides", "https://guides.rubyonrails.org/getting_started.html"),
+  php: L("PHP The Right Way", "https://phptherightway.com/"),
+  swift: L("Swift tour", "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/guidedtour/"),
+  kotlin: L("Kotlin docs", "https://kotlinlang.org/docs/getting-started.html"),
+  scala: L("Scala 3 book", "https://docs.scala-lang.org/scala3/book/introduction.html"),
+  elixir: L("Elixir guide", "https://hexdocs.pm/elixir/introduction.html"),
+  sql: L("SQLBolt", "https://sqlbolt.com/"),
+  react: L("react.dev Learn", "https://react.dev/learn"),
+  "react native": L("React Native docs", "https://reactnative.dev/docs/getting-started"),
+  "next.js": L("Next.js Learn", "https://nextjs.org/learn"),
+  vue: L("Vue tutorial", "https://vuejs.org/tutorial/"),
+  angular: L("Angular tutorials", "https://angular.dev/tutorials"),
+  svelte: L("Svelte tutorial", "https://svelte.dev/tutorial"),
+  css: L("MDN: Learn CSS", "https://developer.mozilla.org/docs/Learn_web_development/Core/Styling_basics"),
+  "node.js": L("Node.js Learn", "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs"),
+  django: L("Django tutorial", "https://docs.djangoproject.com/en/stable/intro/tutorial01/"),
+  flask: L("FastAPI tutorial", "https://fastapi.tiangolo.com/tutorial/"),
+  spring: L("Spring guides", "https://spring.io/guides"),
+  graphql: L("Learn GraphQL", "https://graphql.org/learn/"),
+  grpc: L("gRPC intro", "https://grpc.io/docs/what-is-grpc/introduction/"),
+  flutter: L("Flutter codelabs", "https://docs.flutter.dev/get-started/codelab"),
+  ios: L("Develop in Swift (Apple)", "https://developer.apple.com/tutorials/develop-in-swift"),
+  android: L("Android Basics with Compose", "https://developer.android.com/courses/android-basics-compose/course"),
+  postgresql: L("PostgreSQL tutorial", "https://www.postgresql.org/docs/current/tutorial.html"),
+  mysql: L("MySQL tutorial", "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html"),
+  mongodb: L("MongoDB University", "https://learn.mongodb.com/"),
+  redis: L("Redis University", "https://university.redis.io/"),
+  kafka: L("Kafka 101 (Confluent)", "https://developer.confluent.io/courses/apache-kafka/events/"),
+  spark: L("Spark quick start", "https://spark.apache.org/docs/latest/quick-start.html"),
+  airflow: L("Airflow tutorial", "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/fundamentals.html"),
+  dbt: L("dbt Fundamentals", "https://learn.getdbt.com/courses/dbt-fundamentals"),
+  snowflake: L("Snowflake quickstarts", "https://quickstarts.snowflake.com/"),
+  bigquery: L("BigQuery quickstart", "https://cloud.google.com/bigquery/docs/quickstarts"),
+  pandas: L("pandas getting started", "https://pandas.pydata.org/docs/getting_started/index.html"),
+  pytorch: L("Learn the Basics (PyTorch)", "https://pytorch.org/tutorials/beginner/basics/intro.html"),
+  tensorflow: L("TensorFlow tutorials", "https://www.tensorflow.org/tutorials"),
+  llms: L("Hugging Face LLM course", "https://huggingface.co/learn/llm-course/chapter1/1"),
+  cuda: L("CUDA C++ guide", "https://docs.nvidia.com/cuda/cuda-c-programming-guide/"),
+  docker: L("Docker get started", "https://docs.docker.com/get-started/"),
+  kubernetes: L("Kubernetes basics", "https://kubernetes.io/docs/tutorials/kubernetes-basics/"),
+  terraform: L("Terraform tutorials", "https://developer.hashicorp.com/terraform/tutorials"),
+  aws: L("AWS Skill Builder", "https://skillbuilder.aws/"),
+  gcp: L("Google Cloud Skills Boost", "https://www.cloudskillsboost.google/"),
+  azure: L("Microsoft Learn: Azure", "https://learn.microsoft.com/training/azure/"),
+  linux: L("Linux Journey", "https://linuxjourney.com/"),
+  "ci/cd": L("GitHub Actions quickstart", "https://docs.github.com/actions/writing-workflows/quickstart"),
+  observability: L("OpenTelemetry docs", "https://opentelemetry.io/docs/"),
+  webassembly: L("MDN: WebAssembly", "https://developer.mozilla.org/docs/WebAssembly"),
+  figma: L("Figma Learn", "https://help.figma.com/hc/en-us/categories/360002051613"),
+  "distributed systems": L("MIT 6.5840 Distributed Systems", "https://pdos.csail.mit.edu/6.824/"),
+  "system design": L("System Design Primer", "https://github.com/donnemartin/system-design-primer"),
+  "machine learning": L("Google ML Crash Course", "https://developers.google.com/machine-learning/crash-course"),
+  "deep learning": L("fast.ai course", "https://course.fast.ai/"),
+  statistics: L("Seeing Theory", "https://seeing-theory.brown.edu/"),
+  "a/b testing": L("Trustworthy online experiments (intro)", "https://experimentguide.com/"),
+  git: L("Pro Git", "https://git-scm.com/book/en/v2"),
+  security: L("OWASP Top 10", "https://owasp.org/www-project-top-ten/"),
+  "data structures": L("NeetCode roadmap", "https://neetcode.io/roadmap"),
+  algorithms: L("NeetCode roadmap", "https://neetcode.io/roadmap"),
+};
+
+export function learnLink(skill: string): LearnLink {
+  const k = skill.trim().toLowerCase();
+  return LINKS[k] ?? L(`Learn ${skill}`, `https://www.google.com/search?q=${encodeURIComponent(`learn ${skill} free course`)}`);
+}

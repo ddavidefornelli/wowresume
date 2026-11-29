@@ -33,8 +33,18 @@ const PHONE = /\+?\d[\d\s().-]{7,}\d/g;
  * Emails and phone numbers are removed so we never store a recruiter's contact details.
  */
 export function toSnippet(html: string | null | undefined, max = 400): string | null {
-  if (!html) return null;
-  const text = decodeEntities(
+  const text = toPlainText(html);
+  if (!text) return null;
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
+}
+
+/** HTML (possibly entity-encoded twice) → plain text with contact details removed. */
+export function toPlainText(html: string | null | undefined): string {
+  if (!html) return "";
+  return decodeEntities(
     decodeEntities(html)
       .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
       .replace(/<[^>]+>/g, " "),
@@ -43,11 +53,6 @@ export function toSnippet(html: string | null | undefined, max = 400): string | 
     .replace(PHONE, "")
     .replace(/\s+/g, " ")
     .trim();
-  if (!text) return null;
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max);
-  const space = cut.lastIndexOf(" ");
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
 }
 
 export function clean(s: unknown, max = 200): string | null {
