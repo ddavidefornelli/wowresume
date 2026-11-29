@@ -187,7 +187,7 @@ export default function PrivacyPage() {
             The jobs page shows postings that companies publish on their public job boards (Greenhouse,
             Lever and Ashby), and postings from Remotive and Adzuna under their terms. We store each
             posting&apos;s title, company, location, a short excerpt and its link, and we remove email
-            addresses and phone numbers from the excerpt. Browsing jobs requires no account, and we do not
+            addresses and phone numbers from the excerpt. Browsing jobs requires no account; applying needs one. We do not
             record which jobs you open. To have a listing removed, write to <Mail />.
           </p>
         </Section>

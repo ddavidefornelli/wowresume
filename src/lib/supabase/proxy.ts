@@ -1,13 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-/** Refreshes the Supabase auth session cookie on every matched request. */
-export async function updateSession(request: NextRequest) {
+/**
+ * Refreshes the Supabase auth session cookie on every matched request and says whether someone
+ * is signed in. `signedIn` is null when Supabase isn't configured, so local dev isn't locked out.
+ */
+export async function updateSession(
+  request: NextRequest,
+): Promise<{ response: NextResponse; signedIn: boolean | null }> {
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response; // Not configured yet: don't break the app.
+  if (!url || !key) return { response, signedIn: null }; // Not configured yet: don't break the app.
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -30,7 +35,7 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Do not run code between createServerClient and getClaims().
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
 
-  return response;
+  return { response, signedIn: Boolean(data?.claims?.sub) };
 }

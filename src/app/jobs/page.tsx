@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PAGE_SIZE, searchJobs, type JobFilters, type JobRow } from "@/lib/jobs/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Jobs — wowresume",
@@ -62,7 +63,7 @@ async function JobsResults({ searchParams }: { searchParams: Search }) {
     remote: one(sp.remote) === "1",
     page: Math.max(0, Math.min(100, Number.parseInt(one(sp.page), 10) || 0)),
   };
-  const { jobs, total } = await searchJobs(filters);
+  const [{ jobs, total }, signedIn] = await Promise.all([searchJobs(filters), isSignedIn()]);
   const pages = Math.ceil(total / PAGE_SIZE);
 
   const href = (page: number) => {
@@ -104,7 +105,16 @@ async function JobsResults({ searchParams }: { searchParams: Search }) {
 
       <ul className="mt-4 space-y-3">
         {jobs.map((job) => (
-          <JobCard key={job.id} job={job} />
+          <JobCard
+            key={job.id}
+            job={job}
+            // Browsing is open to everyone; applying takes an account. Sign-in brings them back to this listing.
+            applyHref={
+              signedIn
+                ? job.apply_url
+                : `/signin?for=apply&next=${encodeURIComponent(`${href(filters.page)}#job-${job.id}`)}`
+            }
+          />
         ))}
       </ul>
 
@@ -143,10 +153,19 @@ const SOURCE_LABEL: Record<JobRow["source"], string> = {
 
 const dateFmt = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-function JobCard({ job }: { job: JobRow }) {
+/** Reads the session cookie. Treated as signed in when Supabase isn't configured (local dev). */
+async function isSignedIn() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) return true;
+  const { data } = await (await createClient()).auth.getClaims();
+  return Boolean(data?.claims?.sub);
+}
+
+function JobCard({ job, applyHref }: { job: JobRow; applyHref: string }) {
+  const external = applyHref === job.apply_url;
+  const linkProps = external ? { href: applyHref, target: "_blank", rel: "noopener" } : { href: applyHref };
   const meta = [job.location, job.employment_type, job.salary].filter(Boolean) as string[];
   return (
-    <li className="rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-5 transition-colors hover:border-[#2e2e2e]">
+    <li id={`job-${job.id}`} className="scroll-mt-6 rounded-2xl border border-[#1f1f1f] bg-[#0f0f0f] p-5 transition-colors hover:border-[#2e2e2e]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="text-sm text-[#a3a3a3]">{job.company_name}</p>
@@ -163,18 +182,16 @@ function JobCard({ job }: { job: JobRow }) {
           </p>
         </div>
         <a
-          href={job.apply_url}
-          target="_blank"
-          rel="noopener"
+          {...linkProps}
           className="shrink-0 self-start rounded-full bg-[#ededed] px-4 py-2 text-sm font-medium text-[#0a0a0a] hover:bg-white"
         >
-          Apply ↗
+          {external ? "Apply ↗" : "Apply"}
         </a>
       </div>
       {job.snippet && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[#a3a3a3]">{job.snippet}</p>}
       <p className="mt-3 text-xs text-[#666]">
         {job.posted_at ? `Posted ${dateFmt.format(new Date(job.posted_at))} · ` : ""}
-        <a href={job.apply_url} target="_blank" rel="noopener" className="hover:text-[#ededed]">
+        <a {...linkProps} className="hover:text-[#ededed]">
           {SOURCE_LABEL[job.source]}
         </a>
       </p>
