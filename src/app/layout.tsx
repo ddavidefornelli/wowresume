@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { PostHogIdentify } from "./posthog-identify";
+import { GoogleOneTap } from "./google-one-tap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Analytics />
         <PostHogIdentify />
+        <GoogleOneTap />
       </body>
     </html>
   );
