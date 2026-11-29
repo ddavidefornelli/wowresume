@@ -1,27 +1,31 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
 <style>
-  h1 { font-size: 100px; margin-top: 50px; }
-  .card { margin-top: 50px; border-radius: 30px; background: #111; border: 2px solid #222; padding: 40px 44px; display: flex; gap: 48px; align-items: center; }
+  .grid { --gy: 60%; }
+  .label { margin-top: 56px; }
+  h1 { font-size: 88px; margin-top: 30px; }
+  .card { margin-top: 48px; border-radius: 28px; background: var(--panel); border: 2px solid var(--line); padding: 40px 44px; display: flex; gap: 48px; align-items: center; }
   .score { position: relative; width: 230px; height: 230px; flex: none; }
-  .score svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .score svg { width: 100%; height: 100%; }
   .score .n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-  .score .n b { font-size: 84px; font-weight: 700; letter-spacing: -0.06em; line-height: 1; color: #fbbf24; }
-  .score .n span { color: var(--dim); font-size: 24px; }
-  .checks { list-style: none; font-size: 29px; letter-spacing: -0.02em; display: grid; gap: 20px; }
-  .checks li { display: flex; gap: 16px; align-items: flex-start; line-height: 1.2; }
-  .checks .i { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 22px; margin-top: 1px; }
-  .bad .i { background: rgba(248,113,113,.16); color: #f87171; }
-  .ok .i { background: rgba(74,222,128,.16); color: var(--green); }
+  .score .n b { font-family: Doto; font-weight: 800; font-variation-settings: "ROND" 100; font-size: 96px; line-height: 1; }
+  .score .n span { font-family: "Space Mono"; text-transform: uppercase; letter-spacing: .16em; color: var(--dim); font-size: 15px; margin-top: 6px; }
+  .checks { list-style: none; font-size: 28px; letter-spacing: -0.02em; display: grid; gap: 20px; }
+  .checks li { display: flex; gap: 18px; align-items: flex-start; line-height: 1.2; }
+  .checks .i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: "Space Mono"; font-weight: 700; font-size: 20px; margin-top: 1px; }
+  .bad .i { background: var(--signal); color: #fff; }
+  .ok .i { border: 2px solid #3a3a3a; color: var(--fg); }
+  .ok { color: var(--muted); }
   .checks q { color: var(--muted); }
   .bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; }
 </style></head><body>
-<canvas class="px" data-t="6.5" data-a=".8"></canvas>
+<div class="grid"></div>
 <div class="frame">
-  <div class="brand"><img src="logo.svg" alt="">wowresume</div>
-  <h1>Is your resume<br>why nobody <span class="g">calls back?</span></h1>
+  <div class="brand"><img src="logo.svg" alt=""><span>wowresume</span></div>
+  <div class="label">Free resume check</div>
+  <h1>Is your resume<br>why nobody<br><span class="red">calls back?</span></h1>
   <div class="card">
     <div class="score">
-      <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#222" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="#fbbf24" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="133"/></svg>
+      <svg viewBox="0 0 100 100" id="ring"></svg>
       <div class="n"><b>52</b><span>out of 100</span></div>
     </div>
     <ul class="checks">
@@ -32,8 +36,19 @@
     </ul>
   </div>
   <div class="bottom">
-    <span class="cta">Check mine free <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    <span class="url">Free · takes 30 seconds</span>
+    <span class="cta">Check mine free <i><svg viewBox="0 0 14 14" fill="currentColor"><circle cx="1" cy="7" r=".85"/><circle cx="3" cy="7" r=".85"/><circle cx="5" cy="7" r=".85"/><circle cx="7" cy="7" r=".85"/><circle cx="9" cy="7" r=".85"/><circle cx="11" cy="7" r=".85"/><circle cx="13" cy="7" r=".85"/><circle cx="11" cy="5" r=".85"/><circle cx="11" cy="9" r=".85"/><circle cx="9" cy="3" r=".85"/><circle cx="9" cy="11" r=".85"/></svg></i></span>
+    <span class="url">Free · 30 seconds</span>
   </div>
 </div>
-<script src="pixels.js"></script></body></html>
+<script>
+  // Score ring as a circle of dots: lit red up to the score, dim after.
+  const ring = document.getElementById("ring"), N = 40, score = 52;
+  for (let k = 0; k < N; k++) {
+    const a = (k / N) * 2 * Math.PI - Math.PI / 2;
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", 50 + 45 * Math.cos(a)); c.setAttribute("cy", 50 + 45 * Math.sin(a)); c.setAttribute("r", 2.6);
+    c.setAttribute("fill", k < Math.round(N * score / 100) ? "#e8242c" : "#2a2a2a");
+    ring.appendChild(c);
+  }
+</script>
+</body></html>

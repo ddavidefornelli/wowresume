@@ -1,9 +1,16 @@
 @font-face { font-family: Geist; src: url(fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Doto; src: url(fonts/doto-latin.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Space Mono"; src: url(fonts/space-mono-400-latin.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Space Mono"; src: url(fonts/space-mono-700-latin.woff2) format("woff2"); font-weight: 700; }
 @font-face { font-family: CMU; src: url(fonts/cmu-serif-500-roman.woff2) format("woff2"); font-weight: 400; }
 @font-face { font-family: CMU; src: url(fonts/cmu-serif-700-roman.woff2) format("woff2"); font-weight: 700; }
 @font-face { font-family: CMU; src: url(fonts/cmu-serif-500-italic.woff2) format("woff2"); font-style: italic; }
 
-:root { --bg: #0a0a0a; --fg: #ededed; --muted: #a3a3a3; --dim: #666; --line: #1f1f1f; --green: #4ade80; }
+/* Same tokens as the app: black device UI, one signal colour. */
+:root {
+  --bg: #000; --fg: #ededed; --muted: #a3a3a3; --dim: #5c5c5c; --faint: #3a3a3a;
+  --line: #2a2a2a; --panel: #0f0f0f; --signal: #e8242c;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1080px; height: 1080px; overflow: hidden; }
 body {
@@ -12,25 +19,51 @@ body {
   -webkit-font-smoothing: antialiased;
   position: relative;
 }
-canvas.px { position: absolute; inset: 0; width: 1080px; height: 1080px; }
-.frame { position: absolute; inset: 0; padding: 72px; display: flex; flex-direction: column; }
-.brand { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 34px; letter-spacing: -0.05em; }
-.brand img { width: 46px; height: 46px; }
-h1 { font-weight: 700; letter-spacing: -0.065em; line-height: 0.95; }
-.g { color: var(--green); }
-.sub { color: var(--muted); letter-spacing: -0.02em; line-height: 1.25; }
-.cta {
-  display: inline-flex; align-items: center; gap: 14px; height: 84px; padding: 0 44px;
-  border-radius: 999px; background: var(--fg); color: var(--bg);
-  font-size: 34px; font-weight: 600; letter-spacing: -0.03em;
+
+/* The faint dot grid everything sits on, faded out from a focal point. */
+.grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at center, rgb(255 255 255 / .11) 1.6px, transparent 2.1px);
+  background-size: 24px 24px; background-position: -12px -12px;
+  -webkit-mask-image: radial-gradient(ellipse at var(--gx, 50%) var(--gy, 40%), #000 15%, transparent 72%);
 }
-.cta svg { width: 30px; height: 30px; }
-.url { color: var(--dim); font-size: 26px; letter-spacing: -0.02em; }
+
+.frame { position: absolute; inset: 0; padding: 72px; display: flex; flex-direction: column; }
+
+.brand { display: flex; align-items: center; gap: 6px; }
+.brand img { width: 48px; height: 48px; }
+.brand span { font-family: Doto; font-weight: 700; font-variation-settings: "ROND" 100; font-size: 38px; }
+
+.dot-type, h1 {
+  font-family: Doto; font-weight: 700; font-variation-settings: "ROND" 100;
+  text-transform: uppercase; letter-spacing: -0.02em; line-height: .95;
+}
+.dim { color: var(--dim); }
+.red { color: var(--signal); }
+/* Round red full stop; the dot font's own period is a cross. */
+.stop { display: inline-block; width: .16em; height: .16em; margin-left: .06em; border-radius: 50%; background: var(--signal); }
+
+.label {
+  display: flex; align-items: center; gap: 14px;
+  font-family: "Space Mono"; text-transform: uppercase; letter-spacing: .25em; font-size: 22px; color: var(--muted);
+}
+.label::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--signal); }
+
+.sub { color: var(--muted); letter-spacing: -0.015em; line-height: 1.3; }
+
+.cta {
+  display: inline-flex; align-items: center; gap: 22px; height: 92px; padding: 0 10px 0 44px;
+  border-radius: 999px; background: #fff; color: #000;
+  font-family: "Space Mono"; font-weight: 700; font-size: 28px; text-transform: uppercase; letter-spacing: .14em;
+}
+.cta i { width: 72px; height: 72px; border-radius: 50%; background: var(--signal); color: #fff; display: grid; place-items: center; }
+.cta svg { width: 40px; height: 40px; }
+.url { font-family: "Space Mono"; text-transform: uppercase; letter-spacing: .2em; color: var(--dim); font-size: 20px; }
 
 /* resume paper in the product's LaTeX look */
 .paper {
-  background: #fff; color: #111; font-family: CMU, serif; border-radius: 6px;
-  box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+  background: #fff; color: #111; font-family: CMU, serif; border-radius: 4px;
+  box-shadow: 0 40px 90px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08);
 }
 .paper .name { font-weight: 700; text-align: center; }
 .paper .contact { text-align: center; color: #333; }
@@ -40,4 +73,4 @@ h1 { font-weight: 700; letter-spacing: -0.065em; line-height: 0.95; }
 .paper .row i { color: #333; }
 .paper ul { margin: .2em 0 0 1.3em; }
 .paper li { margin-top: .12em; line-height: 1.25; }
-mark { background: rgba(74,222,128,.38); color: inherit; padding: 0 2px; border-radius: 2px; }
+mark { background: rgba(232,36,44,.16); color: inherit; box-shadow: inset 0 -2px 0 var(--signal); padding: 0 2px; }
