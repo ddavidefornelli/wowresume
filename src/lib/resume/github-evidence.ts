@@ -26,7 +26,9 @@ export type GithubAnalysis = {
 
 const API = "https://api.github.com";
 const RAW = "https://raw.githubusercontent.com";
-const CANDIDATES = 7;
+const CANDIDATES = 9;
+const TREE_PATHS = 160;
+const SITE_CHARS = 2500;
 const README_CHARS = 7000;
 const MANIFEST_CHARS = 2500;
 const MANIFESTS = [
@@ -92,6 +94,7 @@ type Repo = {
   name: string; full_name: string; description: string | null; html_url: string; homepage: string | null;
   language: string | null; topics?: string[]; stargazers_count: number; forks_count: number;
   fork: boolean; archived: boolean; created_at: string; pushed_at: string; size: number; owner: { login: string };
+  default_branch: string;
 };
 type Commit = { commit: { message: string; author: { date: string } | null; committer: { date: string } | null } };
 
@@ -111,8 +114,10 @@ export type RepoEvidence = {
   lastCommit: string | null;
   commitMessages: string[]; // their most recent commit subjects
   files: string[]; // top-level layout
+  tree: string[]; // source files across the repo, the ones that show its architecture
   manifests: Record<string, string>;
   readme: string;
+  site: string; // text of the live site when the repo links one
 };
 
 export type ContributionEvidence = {
@@ -136,10 +141,67 @@ export type Evidence = {
   contributions: ContributionEvidence[];
 };
 
-/** Repos most likely to be worth a resume line: their own work, starred, recent, substantial. */
+/** Repos most likely to be worth a resume line: their own work, starred, recent, substantial, live. */
 function rank(r: Repo, now: number) {
   const age = (now - Date.parse(r.pushed_at)) / 86_400_000;
-  return r.stargazers_count * 3 + r.forks_count * 2 + (r.description ? 3 : 0) + Math.max(0, 1 - age / 730) * 6 + Math.min(r.size / 2000, 4);
+  return (
+    r.stargazers_count * 3 + r.forks_count * 2 + (r.description ? 1 : 0) + (r.homepage ? 2 : 0) +
+    Math.max(0, 1 - age / 730) * 6 + Math.min(r.size / 1000, 6)
+  );
+}
+
+// Paths that say nothing about the work: dependencies, build output, assets, lockfiles.
+const NOISE = /(^|\/)(node_modules|dist|build|out|\.next|vendor|target|venv|\.venv|__pycache__|coverage|\.git|public\/fonts)\/|\.(png|jpe?g|gif|svg|ico|webp|woff2?|ttf|otf|mp[34]|wav|lock|map|min\.js)$|(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|\.DS_Store|LICENSE)$/i;
+
+/**
+ * The repo's files, so the model can see its architecture (API routes, migrations, tests, CI)
+ * and not only the top level. One API call for the whole tree.
+ */
+async function treeOf(r: Repo): Promise<string[]> {
+  const { data } = await api<{ tree?: { path: string; type: string }[] }>(
+    `/repos/${r.full_name}/git/trees/${encodeURIComponent(r.default_branch || "HEAD")}?recursive=1`,
+  );
+  const paths = (data.tree ?? []).filter((t) => t.type === "blob" && !NOISE.test(t.path)).map((t) => t.path);
+  // Shallow paths first: they outline the structure; deep ones fill in detail.
+  return paths.sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b)).slice(0, TREE_PATHS);
+}
+
+/** Only public web addresses: no IPs, no local names, http(s) on default ports. */
+function safeUrl(raw: string): URL | null {
+  try {
+    const u = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    if (!/^https?:$/.test(u.protocol) || u.port || u.username || u.password) return null;
+    const h = u.hostname.toLowerCase();
+    if (!h.includes(".") || /^[\d.]+$/.test(h) || h.includes(":") || /(^|\.)(localhost|local|internal|lan|home|corp)$/.test(h)) return null;
+    return u;
+  } catch {
+    return null;
+  }
+}
+
+/** What the live site says about itself: title, description, headings and some text. */
+async function siteText(homepage: string): Promise<string> {
+  const u = safeUrl(homepage);
+  if (!u || /github\.com$/i.test(u.hostname)) return "";
+  try {
+    const res = await fetch(u, { signal: AbortSignal.timeout(5000), redirect: "follow", headers: { "user-agent": "wowresume/1.0 (+https://www.wowresume.app)" } });
+    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("text/html")) return "";
+    const html = (await res.text()).slice(0, 300_000);
+    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "";
+    const desc = html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']*)/i)?.[1] ?? "";
+    const body = html
+      .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&#x27;|&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+    return [title.trim() && `Title: ${title.trim()}`, desc && `Description: ${desc}`, body].filter(Boolean).join("\n").slice(0, SITE_CHARS);
+  } catch {
+    return "";
+  }
 }
 
 /** Their own commits in a repo: recent messages from page 1, true first commit from the last page. */
@@ -167,7 +229,7 @@ async function commitsBy(login: string, r: Repo) {
 }
 
 async function repoEvidence(login: string, r: Repo): Promise<RepoEvidence> {
-  const [langs, commits, contents, readme] = await Promise.all([
+  const [langs, commits, contents, readme, tree, site] = await Promise.all([
     api<Record<string, number>>(`/repos/${r.full_name}/languages`).then((x) => x.data).catch(() => ({})),
     commitsBy(login, r).catch(() => ({ count: 0, firstDate: null, lastDate: null, messages: [] as string[] })),
     api<{ name: string; type: string }[]>(`/repos/${r.full_name}/contents/`).then((x) => x.data).catch(() => []),
@@ -178,6 +240,8 @@ async function repoEvidence(login: string, r: Repo): Promise<RepoEvidence> {
       }
       return "";
     })(),
+    treeOf(r).catch(() => [] as string[]),
+    r.homepage ? siteText(r.homepage) : Promise.resolve(""),
   ]);
 
   const files = Array.isArray(contents) ? contents.map((c) => (c.type === "dir" ? `${c.name}/` : c.name)) : [];
@@ -215,8 +279,10 @@ async function repoEvidence(login: string, r: Repo): Promise<RepoEvidence> {
     lastCommit: commits.lastDate,
     commitMessages: commits.messages,
     files: files.slice(0, 40),
+    tree,
     manifests,
     readme,
+    site,
   };
 }
 

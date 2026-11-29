@@ -1,7 +1,7 @@
 "use client";
 
 import posthog from "posthog-js";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { importGithub } from "@/lib/resume/github";
 import type { GithubAnalysis } from "@/lib/resume/github-evidence";
 import {
@@ -99,22 +99,43 @@ const mergeSkills = (have: Skills, add: string[]): Skills => {
 };
 
 /**
- * The deep GitHub analysis: reads their repos, manifests and own commits on the server and writes
- * the projects, contributions and skills from that. Null when it isn't available, which leaves the
- * quick import showing.
+ * The deep GitHub analysis: reads their repos, file trees, live sites and own commits on the server
+ * and writes the projects, contributions and skills from that. On failure, says why, so the quick
+ * import isn't left on the resume without a word.
  */
-async function analyzeGithub(login: string): Promise<GithubAnalysis | null> {
+async function analyzeGithub(login: string): Promise<{ result: GithubAnalysis } | { error: string }> {
   try {
     const res = await fetch("/api/resume/github", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ login }),
     });
-    return res.ok ? ((await res.json()) as GithubAnalysis) : null;
+    if (res.ok) return { result: (await res.json()) as GithubAnalysis };
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    if (res.status === 429) return { error: "GitHub is limiting requests right now, so we couldn't read your code yet." };
+    if (res.status === 503) return { error: "Writing from your code isn't available right now." };
+    return { error: body?.error ?? "We couldn't read your code this time." };
   } catch {
-    return null;
+    return { error: "We couldn't reach the server to read your code." };
   }
 }
+
+/** The GitHub username whose projects were last written from their code, so a reload doesn't redo it. */
+const ANALYZED_KEY = "wowresume:github-analyzed";
+const readAnalyzed = () => {
+  try {
+    return localStorage.getItem(ANALYZED_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
+const markAnalyzed = (login: string) => {
+  try {
+    localStorage.setItem(ANALYZED_KEY, login.toLowerCase());
+  } catch {
+    // Storage blocked: the next visit just analyzes again.
+  }
+};
 
 const skillItems = (s: Skills) =>
   [s.languages, s.frameworks, s.tools, s.libraries].flatMap((l) => l.split(",").map((x) => x.trim()).filter(Boolean));
@@ -284,6 +305,7 @@ export function Builder() {
 
           <ListCard
             title="Projects"
+            busy={analyzing && <ReadingCode names={analyzing} />}
             items={r.projects}
             onChange={(projects) => setR((p) => ({ ...p, projects }))}
             make={emptyProject}
@@ -436,6 +458,8 @@ function Imports({ r, setR, onAnalyzing }: {
 }) {
   const [gh, setGh] = useState(r.header.github);
   const [ghStatus, setGhStatus] = useState<{ state: "idle" | "loading" | "done" | "error"; text: string }>({ state: "idle", text: "" });
+  // The username whose analysis failed while its quick draft shows: offer to try again.
+  const [failed, setFailed] = useState("");
 
   // The username whose repos are on the resume now. Starts as the saved one if its items are still there,
   // so reopening the builder doesn't import again, but a username carried over from onboarding does.
@@ -462,6 +486,67 @@ function Imports({ r, setR, onAnalyzing }: {
       experience: p.experience.filter((x) => x.source !== "github"),
     }));
   };
+
+  /**
+   * The full analysis of their repos and commits, replacing the quick import's draft entries.
+   * `lead` is what to say before the progress text; `names` the repos shown while it reads.
+   */
+  const writeFromCode = useCallback(
+    async (login: string, id: number, lead: string, names: string[]) => {
+      setFailed("");
+      setGhStatus({ state: "loading", text: `${lead} Now reading your code and commits to write it properly (about 30 seconds)…`.trim() });
+      onAnalyzing(names);
+      const deep = await analyzeGithub(login);
+      if (id !== request.current) return;
+      onAnalyzing(null);
+      if ("error" in deep) {
+        setFailed(login);
+        setGhStatus({ state: "error", text: `${deep.error} Your projects show a short draft for now.` });
+        posthog.capture("resume_github_analysis_failed", { error: deep.error });
+        return;
+      }
+      const result = deep.result;
+      markAnalyzed(login);
+      const quick = lastImport.current.languages;
+      lastImport.current = { name: lastImport.current.name, languages: [...quick, ...skillItems(result.skills)] };
+      setR((p) => {
+        // Swap the quick import for the analysis, leaving anything they've already edited alone.
+        const projects = p.projects.filter((x) => x.source !== "github");
+        const experience = p.experience.filter((x) => x.source !== "github");
+        const kept = withoutSkills(p.skills, quick);
+        return {
+          ...p,
+          projects: [...projects, ...result.projects.filter((x) => !projects.some((y) => same(x.name, y.name)))],
+          experience: result.contributions ? [...experience, result.contributions] : experience,
+          skills: {
+            languages: mergeList(kept.languages, result.skills.languages.split(", ")),
+            frameworks: mergeList(kept.frameworks, result.skills.frameworks.split(", ")),
+            tools: mergeList(kept.tools, result.skills.tools.split(", ")),
+            libraries: mergeList(kept.libraries, result.skills.libraries.split(", ")),
+          },
+        };
+      });
+      posthog.capture("resume_github_analyzed", { projects: result.projects.length, contributions: Boolean(result.contributions) });
+      setGhStatus({
+        state: "done",
+        text: `Wrote ${result.projects.length} project${result.projects.length === 1 ? "" : "s"}${result.contributions ? " and your open-source work" : ""} from your code and commits. Dates are from your own commits.`,
+      });
+    },
+    [setR, onAnalyzing],
+  );
+
+  // Their GitHub projects are still the quick draft from an earlier visit (the analysis failed or
+  // never finished): write them properly now, once.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    const login = imported.current;
+    const drafts = r.projects.filter((p) => p.source === "github");
+    if (!login || !drafts.length || readAnalyzed() === login.toLowerCase()) return;
+    void writeFromCode(login, request.current, "", drafts.map((p) => p.name));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Typing the username is all it takes: once they pause, we look it up and fill the resume.
   useEffect(() => {
@@ -512,40 +597,7 @@ function Imports({ r, setR, onAnalyzing }: {
           setGhStatus({ state: "done", text: added });
           return;
         }
-        // The quick version is showing; now the full analysis of their repos and commits replaces it.
-        setGhStatus({ state: "loading", text: `${added} Now reading your code and commits to write it properly (about 30 seconds)…` });
-        onAnalyzing(g.projects.map((p) => p.name));
-        const deep = await analyzeGithub(g.login);
-        if (id !== request.current) return;
-        onAnalyzing(null);
-        if (!deep) {
-          setGhStatus({ state: "done", text: `${added} Tweak the bullets to say what each one achieved.` });
-          return;
-        }
-        const quick = lastImport.current.languages;
-        lastImport.current = { name: g.name, languages: [...quick, ...skillItems(deep.skills)] };
-        setR((p) => {
-          // Swap the quick import for the analysis, leaving anything they've already edited alone.
-          const projects = p.projects.filter((x) => x.source !== "github");
-          const experience = p.experience.filter((x) => x.source !== "github");
-          const kept = withoutSkills(p.skills, quick);
-          return {
-            ...p,
-            projects: [...projects, ...deep.projects.filter((x) => !projects.some((y) => same(x.name, y.name)))],
-            experience: deep.contributions ? [...experience, deep.contributions] : experience,
-            skills: {
-              languages: mergeList(kept.languages, deep.skills.languages.split(", ")),
-              frameworks: mergeList(kept.frameworks, deep.skills.frameworks.split(", ")),
-              tools: mergeList(kept.tools, deep.skills.tools.split(", ")),
-              libraries: mergeList(kept.libraries, deep.skills.libraries.split(", ")),
-            },
-          };
-        });
-        posthog.capture("resume_github_analyzed", { projects: deep.projects.length, contributions: Boolean(deep.contributions) });
-        setGhStatus({
-          state: "done",
-          text: `Wrote ${deep.projects.length} project${deep.projects.length === 1 ? "" : "s"}${deep.contributions ? " and your open-source work" : ""} from your code and commits. Dates are from your own commits.`,
-        });
+        await writeFromCode(g.login, id, added, g.projects.map((p) => p.name));
       } catch (e) {
         if (id !== request.current) return;
         onAnalyzing(null);
@@ -553,7 +605,7 @@ function Imports({ r, setR, onAnalyzing }: {
       }
     }, 900);
     return () => window.clearTimeout(t);
-  }, [gh, setR, onAnalyzing]);
+  }, [gh, setR, onAnalyzing, writeFromCode]);
 
   return (
     <Card title="Start from your GitHub" accent>
@@ -567,6 +619,18 @@ function Imports({ r, setR, onAnalyzing }: {
           <p role="status" className={`mt-1.5 text-xs ${ghStatus.state === "error" ? "text-[#fca5a5]" : ghStatus.state === "done" ? "text-[#a7f3c4]" : "text-[#666]"}`}>
             {ghStatus.text || "Just type your username. We add your best repos and the pull requests you got merged into other projects."}
           </p>
+          {failed && (
+            <button
+              type="button"
+              onClick={() => {
+                posthog.capture("resume_github_analysis_retried");
+                void writeFromCode(failed, request.current, "", r.projects.filter((p) => p.source === "github").map((p) => p.name));
+              }}
+              className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#4ade80]/40 px-3 text-xs font-medium text-[#4ade80] hover:bg-[#4ade80]/10"
+            >
+              ↻ Try again
+            </button>
+          )}
         </div>
       </div>
     </Card>
@@ -584,8 +648,10 @@ function Card({ title, children, accent }: { title: string; children: ReactNode;
   );
 }
 
-function ListCard<T extends { id: string }>({ title, items, onChange, make, addLabel, heading, render }: {
+function ListCard<T extends { id: string; source?: string }>({ title, items, onChange, make, addLabel, heading, render, busy }: {
   title: string;
+  /** Shown above the entries while something is being written for them; imported entries shimmer meanwhile. */
+  busy?: ReactNode;
   items: T[];
   onChange: (items: T[]) => void;
   make: () => T;
@@ -600,9 +666,17 @@ function ListCard<T extends { id: string }>({ title, items, onChange, make, addL
   };
   return (
     <Card title={title}>
+      {busy}
       <div className="space-y-4">
         {items.map((item, i) => (
-          <div key={item.id} className="rounded-xl border border-[#1f1f1f] bg-[#0b0b0b] p-4">
+          <div
+            key={item.id}
+            aria-busy={busy && item.source ? true : undefined}
+            className={`relative overflow-hidden rounded-xl border bg-[#0b0b0b] p-4 transition-colors ${busy && item.source ? "border-[#4ade80]/25" : "border-[#1f1f1f]"}`}
+          >
+            {busy && item.source && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 animate-sweep bg-gradient-to-r from-transparent via-[#4ade80]/[0.07] to-transparent" />
+            )}
             <div className="mb-3 flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-[#d4d4d4]">
                 {heading(item).trim() || <span className="text-[#555]">New entry</span>}
@@ -706,6 +780,45 @@ function Prefixed({ id, prefix, value, onChange, placeholder, onEnter, onBlur, t
         className="h-full min-w-0 flex-1 bg-transparent pl-0.5 font-mono text-[13px] outline-none placeholder:text-[#444]"
       />
       {trailing && <span className="ml-2 flex shrink-0 items-center text-sm">{trailing}</span>}
+    </div>
+  );
+}
+
+const READING_STEPS = ["Reading your READMEs", "Mapping how each repo is built", "Going through your commits", "Picking your strongest work", "Writing your bullets"];
+
+/** The Projects section while their GitHub is analyzed: what it's doing now, and which repo. */
+function ReadingCode({ names }: { names: string[] }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((n) => n + 1), 1600);
+    return () => window.clearInterval(t);
+  }, []);
+  // About 30 seconds in all: each step gets a few ticks, and the last one stays.
+  const step = Math.min(READING_STEPS.length - 1, Math.floor(tick / 4));
+  const repo = names.length ? names[tick % names.length] : "";
+  return (
+    <div role="status" className="mb-4 overflow-hidden rounded-xl border border-[#4ade80]/20 bg-[#4ade80]/[0.04]">
+      <div className="flex items-center gap-3 px-4 py-3">
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+          <span className="absolute inset-0 animate-ping rounded-full bg-[#4ade80]/15 motion-reduce:hidden" />
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#4ade80]/25 border-t-[#4ade80]" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium text-[#ededed]">
+            {READING_STEPS[step]}
+            <span className="ml-1 inline-flex w-4 animate-pulse">…</span>
+          </p>
+          <p className="truncate font-mono text-[11px] text-[#6b7f70]">
+            {step < READING_STEPS.length - 1 && repo ? `github.com/…/${repo}` : "Turning what you built into lines a recruiter reads"}
+          </p>
+        </div>
+        <span className="font-mono text-[11px] tabular-nums text-[#4b5b50]">
+          {step + 1}/{READING_STEPS.length}
+        </span>
+      </div>
+      <div className="relative h-[2px] bg-[#4ade80]/10">
+        <span className="absolute top-0 h-full w-[35%] animate-scan bg-gradient-to-r from-transparent via-[#4ade80] to-transparent" />
+      </div>
     </div>
   );
 }

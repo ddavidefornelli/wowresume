@@ -21,6 +21,7 @@ type Repo = {
   forks_count: number;
   fork: boolean;
   archived: boolean;
+  size: number;
   created_at: string;
   pushed_at: string;
 };
@@ -61,11 +62,17 @@ const monthYear = (iso: string) => {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 };
 
-/** Ranks repos by how much they say about the person: stars and forks first, recent work as a tiebreak. */
+/**
+ * Ranks repos by how much they say about the person: stars and forks first, then how much code
+ * there is, whether it's live, and recent work. A description alone says little.
+ */
 function score(r: Repo, now: number) {
   const ageDays = (now - Date.parse(r.pushed_at)) / 86_400_000;
   const recency = Math.max(0, 1 - ageDays / 730); // fades out over two years
-  return r.stargazers_count * 3 + r.forks_count * 2 + (r.description ? 2 : 0) + recency * 4;
+  return (
+    r.stargazers_count * 3 + r.forks_count * 2 + (r.description ? 1 : 0) + (r.homepage ? 2 : 0) +
+    recency * 4 + Math.min((r.size ?? 0) / 1000, 6)
+  );
 }
 
 /** "my-cool_app" → "My Cool App", but leaves names that already look deliberate alone. */

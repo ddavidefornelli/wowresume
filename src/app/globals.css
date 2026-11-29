@@ -41,10 +41,21 @@ body {
     from { transform: translateY(-50%) scaleX(0); }
     to { transform: translateY(-50%) scaleX(1); }
   }
+  --animate-sweep: sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-scan: scan 1.4s ease-in-out infinite;
+  @keyframes sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  @keyframes scan {
+    0% { left: -35%; }
+    100% { left: 100%; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-step-in, .animate-grow { animation: none; }
+  .animate-step-in, .animate-grow, .animate-sweep { animation: none; }
+  .animate-scan { animation-duration: 4s; }
 }
 
 /* Printing the resume builder gives a one-page PDF of just the resume. */

@@ -13,10 +13,10 @@ import { complete } from "./openrouter";
 
 const MAX_PROJECTS = 4;
 /** Bullets longer than this (without ** markers) wrap to a second line; the model aims for it. */
-const TARGET_CHARS = 85;
-const MAX_CHARS = 95;
+const TARGET_CHARS = 92;
+const MAX_CHARS = 102;
 /** Bump when the prompt or rules change, so cached analyses written under the old rules aren't served. */
-export const ANALYSIS_VERSION = 3;
+export const ANALYSIS_VERSION = 4;
 
 const Output = z.object({
   projects: z.array(
@@ -38,32 +38,39 @@ const Output = z.object({
 const OUTPUT_SCHEMA = z.toJSONSchema(Output);
 delete OUTPUT_SCHEMA.$schema;
 
-const SYSTEM = `You are an experienced technical recruiter and resume writer. From evidence about someone's public GitHub, you write the Projects, open-source, and Technical Skills parts of their one-page software engineering resume (Jake Ryan's LaTeX template).
+const SYSTEM = `You are a senior technical recruiter who rewrites engineers' resumes for top tech companies. From evidence about someone's public GitHub, you write the Projects, open-source and Technical Skills parts of their one-page software engineering resume (Jake Ryan's LaTeX template). Your goal: a hiring manager reads it and wants to interview this person. Every line must be specific, true to the evidence, and impressive for the right reasons.
 
 ## The evidence
-For each candidate repository: README, dependency manifests (package.json and so on), top-level files, language breakdown in percent, stars and forks, and the person's OWN commits: how many, and their recent commit messages. Separately: pull requests they got merged into other people's repositories.
+For each candidate repository: README, dependency manifests, the file tree (paths across the repo), language breakdown in percent, stars and forks, the text of its live site when it has one, and the person's OWN commits: how many, when, and their recent commit messages. Separately: pull requests they got merged into other people's repositories.
+
+Read it like an engineer doing a code review. The file tree shows the architecture (API routes, database migrations, background jobs, tests, CI, infra). The manifests show the real stack. The commit messages show what they built feature by feature. The live site shows what the product does for its users.
 
 ## Choose the projects
-Pick the ${MAX_PROJECTS} (or fewer) repositories that best show engineering ability to a hiring manager, best first. Prefer real, substantial work: many commits of their own, a non-trivial stack, a real problem solved, users or stars. Leave out tutorials, course exercises, unmodified templates or starters, near-empty repos, and dotfiles, unless there is nothing better. Use the exact "repo" value you were given.
+Pick up to ${MAX_PROJECTS} repositories that best prove engineering ability, strongest first. Judge substance, not polish of the description:
+- Strong: a real product or tool that is deployed or used; several features shipped (see commit messages and file tree); a non-trivial stack (database, auth, background jobs, AI, real-time, APIs); tests or CI; stars or users; a hard technical problem (a game AI, a compiler, a model trained from scratch).
+- Weak, leave out unless there is nothing better: personal websites and portfolios, CV or dotfile repos, tutorials and course exercises ("following X's tutorial"), unmodified templates, repos with almost no code or a handful of "first commit"/"ciao" commits.
+- A few commits can still be a strong project when the file tree shows a large, finished codebase (work may have been squashed or written elsewhere).
+Use the exact "repo" value you were given.
 
 ## Write each project
-- name: the project's proper name as the README presents it (e.g. "Namelarp", not "namelarp-v2-final").
-- tech: 2 to 4 of the most important technologies, from the manifests, files, and languages: real frameworks and libraries (Next.js, PyTorch, Supabase), not generic words. Proper capitalization.
-- bullets: 2 per project (3 only for the strongest project). A recruiter scans each one in two seconds.
+- name: the product's proper name, from the README title or the live site (e.g. "Prune", not "prune-website").
+- tech: 3 or 4 items that define the stack, in this order: main framework or language, data or backend layer, then the most notable platform, AI or infra piece. Take them from manifests and files (e.g. "Next.js, TypeScript, Supabase, OpenRouter"). Never list minor libraries, UI kits, auth widgets, linters or analytics.
+- bullets: 3 for the strongest project, 2 or 3 for the others. Each bullet covers a different angle, in this order of preference:
+  1. What it is and who it serves: the product in one line, with the core technology.
+  2. The most impressive technical piece: an architecture decision, a hard algorithm, an integration, data pipeline, real-time sync, AI feature.
+  3. Engineering quality or reach: tests, CI, performance, SEO, security, deployment, scale, users.
 
 ## How every bullet reads
-- Plain English a 9-year-old could follow. Short, common words. One idea per bullet. No jargon except the names of technologies.
-- Shape: verb + what it does + how or with what. "Built a to-do app that syncs live between friends with **Supabase**."
-- At most ${TARGET_CHARS} characters including spaces (the ** markers don't count). Aim for 8 to 14 words.
-- Start with a simple past-tense verb: Built, Made, Added, Wrote, Trained, Fixed, Set up, Shipped. No "I" or "my".
-- Say what it does for a person, then how. Pick the single most interesting fact from the evidence: the commit messages show what they really did.
-- Cut filler: no "including", "in order to", "various", "robust", "seamless", "leveraging", "comprehensive", lists of more than two things, or clauses joined with "and then".
-- Bold the 1 or 2 words a recruiter looks for, with **double asterisks**: a technology, a technique, or a number. Never bold a whole phrase.
-- Numbers only when the evidence states them (stars, dataset size, score, players, pages). Never mention commit counts. Never invent users, metrics, or speedups.
-- Do not describe boilerplate. A default README from a starter template (e.g. "This is a Next.js project bootstrapped with create-next-app") says nothing about the project: use the code layout, manifests, and commit messages instead.
+- Formula: strong past-tense verb + the specific thing built + how (technology or technique) + why it matters or the result. "Built a job feed that merges **Greenhouse**, Lever and Ashby APIs into one ranked list."
+- Specific beats general: name the actual feature, data source, algorithm, or system. Never "a web app", "various features", "improved user experience".
+- Verbs: Built, Designed, Shipped, Engineered, Implemented, Trained, Automated, Integrated, Optimized, Deployed. No "I", "my", "helped", "worked on", "responsible for".
+- At most ${TARGET_CHARS} characters including spaces (the ** markers don't count), so it fits on one line. Clear, plain English; no buzzwords ("robust", "seamless", "leveraging", "cutting-edge", "comprehensive", "various").
+- Bold 1 or 2 keywords a recruiter scans for with **double asterisks**: a technology, a technique, or a number. Never a whole phrase.
+- Numbers only when the evidence states them (stars, users, sources, dataset size, accuracy, scores, measured speedups, pages). Counting things you can see in the evidence is fine ("3 job APIs", "20 companies"). Never mention commit counts. Never invent users, metrics or results.
+- Ignore boilerplate: a default README from a starter template says nothing about the project; use the file tree, manifests, commits and site instead.
 
 ## Open-source contributions
-If there are merged pull requests to other people's repositories, write 1 or 2 bullets (one per notable repository, the best known first) in the same style, saying what they added there and how many pull requests were merged. If there are none, return an empty list.
+If there are merged pull requests to other people's repositories, write 1 or 2 bullets (one per notable repository, the best known first) in the same style, saying what they contributed and how many pull requests were merged. If there are none, return an empty list.
 
 ## Technical skills
 Fill the four lists from what the evidence shows they really use (most used first, at most 8 each, no duplicates across lists): languages; frameworks; tools (databases, cloud, DevOps, build and test tools); libraries. Only include things that appear in the evidence.`;
@@ -99,7 +106,9 @@ function forModel(ev: Evidence) {
       activeFrom: (r.firstCommit ?? r.createdAt).slice(0, 7),
       activeUntil: (r.lastCommit ?? r.pushedAt).slice(0, 7),
       theirRecentCommitMessages: r.commitMessages,
-      topLevelFiles: r.files,
+      liveSite: r.homepage || null,
+      liveSiteText: r.site || null,
+      fileTree: r.tree.length ? r.tree : r.files,
       manifests: r.manifests,
       readme: r.readme || "(no README)",
     })),
@@ -120,7 +129,7 @@ const Shortened = z.object({ bullets: z.array(z.string()) });
 const SHORTENED_SCHEMA = z.toJSONSchema(Shortened);
 delete SHORTENED_SCHEMA.$schema;
 
-const SHORTEN = `Rewrite each resume bullet you are given so it is at most ${TARGET_CHARS} characters including spaces (** markers don't count). Keep the same facts and the same **bold** keywords (at most 2). Use short, plain words a 9-year-old could follow, and start with a simple past-tense verb. Return exactly one bullet per input bullet, in the same order.`;
+const SHORTEN = `Rewrite each resume bullet you are given so it is at most ${TARGET_CHARS} characters including spaces (** markers don't count). Keep the most specific facts, the technology names and the same **bold** keywords (at most 2); cut filler words first. Start with a strong past-tense verb. Return exactly one bullet per input bullet, in the same order.`;
 
 /**
  * Models don't count characters reliably, so bullets that would still wrap to a second line get
