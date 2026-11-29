@@ -13,9 +13,14 @@ export default function Home() {
             <img src="/logo.svg" alt="" width={28} height={28} />
             wowresume
           </Link>
-          <Link href="/jobs" className="text-[15px] text-[#a3a3a3] hover:text-[#ededed]">
-            Jobs
-          </Link>
+          <nav className="flex items-center gap-6 text-[15px]">
+            <Link href="/jobs" className="text-[#a3a3a3] hover:text-[#ededed]">
+              Jobs
+            </Link>
+            <Link href="/signin" className="text-[#a3a3a3] hover:text-[#ededed]">
+              Sign in
+            </Link>
+          </nav>
         </header>
 
         {/* hero fills 95% of the screen so the next section peeks in below */}

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import posthog from "posthog-js";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { importGithub } from "@/lib/resume/github";
@@ -169,13 +168,20 @@ export function Builder() {
 
   return (
     // ph-no-capture: autocapture and session replay skip the builder, so resume content never reaches analytics.
-    <div className="ph-no-capture flex min-h-svh flex-col bg-[#0a0a0a] text-[#ededed] print:block print:min-h-0 print:bg-white">
+    <div className="ph-no-capture flex flex-1 flex-col text-[#ededed] print:block">
       <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-[#161616] bg-[#0a0a0a]/90 px-4 backdrop-blur sm:px-6 print:hidden">
-        <Link href="/" className="text-[15px] font-semibold tracking-[-0.04em]">
-          wowresume<span className="text-[#4ade80]">.</span>
-        </Link>
-        <span className="hidden font-mono text-[11px] uppercase tracking-[0.2em] text-[#666] sm:block">Step 1 · Build your resume</span>
+        <span className="text-[15px] font-semibold tracking-[-0.03em]">Resume</span>
+        <span className="hidden items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.2em] text-[#555] sm:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
+          Saved on this device
+        </span>
         <div className="ml-auto flex items-center gap-2">
+          <a
+            href="/jobs"
+            className="hidden h-9 items-center whitespace-nowrap rounded-full border border-[#262626] px-4 text-sm font-medium text-[#cfcfcf] transition-colors hover:border-[#444] hover:text-white sm:flex"
+          >
+            Find jobs
+          </a>
           <button
             type="button"
             onClick={printPdf}
@@ -201,7 +207,7 @@ export function Builder() {
         ))}
       </div>
 
-      <div className="mx-auto grid w-full max-w-[1500px] flex-1 lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] print:block">
+      <div className="mx-auto grid w-full max-w-[1500px] flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,560px)_minmax(0,1fr)] print:block">
         <main className={`${view === "edit" ? "block" : "hidden"} border-[#161616] px-4 pb-24 pt-8 sm:px-6 lg:block lg:border-r print:hidden`}>
           <h1 className="text-3xl font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[34px]">Build your resume.</h1>
           <p className="mt-2 text-[15px] leading-relaxed text-[#8a8a8a]">

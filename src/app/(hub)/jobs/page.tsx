@@ -17,20 +17,10 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export default function JobsPage({ searchParams }: { searchParams: Search }) {
   return (
-    <div className="flex flex-1 flex-col bg-[#0a0a0a] px-4 pb-24 text-[#ededed]">
-      <header className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 font-bold tracking-[-0.05em]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={28} height={28} />
-          wowresume
-        </Link>
-        <Link href="/resume" className="text-sm text-[#a3a3a3] hover:text-[#ededed]">
-          Build your resume
-        </Link>
-      </header>
-
+    <div className="flex flex-1 flex-col px-4 pb-24 sm:px-8">
       <main className="mx-auto w-full max-w-3xl">
-        <h1 className="mt-10 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">Jobs</h1>
+        <div className="mt-10 font-mono text-[11px] uppercase tracking-[0.25em] text-[#4ade80] sm:mt-14">Updated daily</div>
+        <h1 className="mt-3 text-4xl font-bold tracking-[-0.05em] sm:text-5xl">Jobs</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-[#a3a3a3]">
           Open roles from companies&apos; own job boards, updated daily. You apply on the original posting.
         </p>
@@ -85,7 +75,7 @@ async function JobsResults({ searchParams }: { searchParams: Search }) {
           placeholder="Role, company or location"
           aria-label="Search jobs"
           maxLength={80}
-          className="h-12 flex-1 rounded-full border border-[#262626] bg-[#111] px-5 text-[15px] outline-none placeholder:text-[#666] focus:border-[#4ade80]/60"
+          className="h-12 w-full rounded-full border border-[#262626] bg-[#111] px-5 sm:flex-1 text-[15px] outline-none placeholder:text-[#666] focus:border-[#4ade80]/60"
         />
         <label className="flex h-12 items-center gap-2 px-1 text-[15px] text-[#cfcfcf]">
           <input type="checkbox" name="remote" value="1" defaultChecked={filters.remote} className="h-4 w-4 accent-[#4ade80]" />

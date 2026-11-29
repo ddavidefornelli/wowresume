@@ -82,7 +82,9 @@ export function GoogleOneTap() {
           return;
         }
         posthog.capture("one_tap_signin_completed");
-        router.refresh();
+        // Signed in on the marketing page: straight into the hub. Anywhere else, stay put.
+        if (window.location.pathname === "/") router.replace("/home");
+        else router.refresh();
       },
     });
     window.google.accounts.id.prompt();

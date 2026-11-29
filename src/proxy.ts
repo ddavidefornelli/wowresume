@@ -3,7 +3,7 @@ import { safeNext } from "@/lib/safe-next";
 import { updateSession } from "@/lib/supabase/proxy";
 
 /** Pages that need an account. Signed-out visitors go to /signin and come back after. */
-const MEMBERS_ONLY = ["/resume"];
+const MEMBERS_ONLY = ["/home", "/resume"];
 /** APIs behind those pages: they answer 401 instead of redirecting. */
 const MEMBERS_ONLY_API = ["/api/resume"];
 
@@ -32,6 +32,8 @@ export async function proxy(request: NextRequest) {
     to.searchParams.set("next", pathname + search);
     return redirect(to, response);
   }
+  // Signed-in people live in the hub, not on the marketing page.
+  if (signedIn && pathname === "/") return redirect(new URL("/home", request.url), response);
   if (signedIn && pathname === "/signin") {
     return redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url), response);
   }
